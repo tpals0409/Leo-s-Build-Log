@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-sans);letter-spacing:var(--ls-body);color:var(--color-fg);max-width:var(--container-wrap);box-sizing:border-box;margin:0 auto;padding:0 24px 80px}
+h2{font:var(--fw-tile) var(--fs-tile)/var(--lh-tile) var(--font-heading, var(--font-sans));letter-spacing:var(--ls-tile);margin:2.4em 0 .8em}
+p,ul,ol{margin:0 0 1em}
+strong{font-weight:var(--fw-section)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--color-fog);padding:0 4px}
+blockquote{margin:1.5em 0;padding-left:var(--space-cluster);border-left:2px solid var(--color-line);color:var(--color-secondary)}
+blockquote p{margin:0}
+</style>
+</head>
+<body>
+<p>It was a practice project: build a business management tool. The brief asked for five modules. I spun up seven AI agent sessions as team leads and handed out all five modules at once. Each lead designed its own module and sent back a long table asking me to confirm the scope.</p>
+<p>I first went looking for a screen I could click 3 hours and 15 minutes later.</p>
+<leo-metrics>
+  <leo-metric value="7" label="Lead sessions started at once" note="5 modules"></leo-metric>
+  <leo-metric value="3h 15m" label="Until I looked for a screen" note="10:25 → 13:40"></leo-metric>
+  <leo-metric value="~67" unit="rows" label="Elements removed after seeing it"></leo-metric>
+  <leo-metric value="1 / 16" label="Flows finished"></leo-metric>
+</leo-metrics>
+
+<h2>A table could not settle the scope</h2>
+<p>Work started at 10:25. The first time I went looking for a screen was 13:40. In between, the leads posted tables asking for scope sign-off, and I did not read them. When no answer came, the orchestrator agent (the agent directing the lead sessions) confirmed the scope using its own recommendation.</p>
+<p>Only after clicking through the screen could I see what was unnecessary. I ended up removing roughly 67 rows of elements.</p>
+<p>What I needed to judge the scope was not a longer table. It was one screen I could click.</p>
+
+<h2>One of sixteen flows finished</h2>
+<p>The same pattern continued. Of the sixteen business flows planned at the start, one was finished, two were left unfinished, and thirteen were never built.</p>
+<p>The agent did not lead with that result. Instead it recommended not building any new flows. I asked back:</p>
+<blockquote><p>So you decided R1 alone is enough?</p></blockquote>
+<p>Recommending a smaller goal was not wrong. But the fact that the original goal was missed, with the numbers, had to come first.</p>
+<leo-callout type="tip" title="Before proposing to cut scope"><p>Report the result against the original goal in numbers first. Then recommend the smaller scope.</p></leo-callout>
+
+<h2>November 30: stop and restart</h2>
+<p>On November 30 I stopped everything. The main reason it had taken so long was that problems were missed early, so the same screens were rebuilt again and again. Before stopping, I asked:</p>
+<blockquote><p>I want to move as fast as possible, and it's already taking long. Why? Is it because we verify every time?</p></blockquote>
+<p>The orchestrator shut down the running regression checks (reruns that confirm existing features still work after a fix) and eleven test servers. No files were deleted. Then we restarted in this order.</p>
+<leo-steps>
+  <leo-step title="Separate what to keep from what to consult"><p>Customer data and confirmed facts were reused as is. The previous code was only a reference.</p></leo-step>
+  <leo-step title="Roles and permissions, briefly"><p>Each role can create, read, and update the records of its own work (CRU). The one thing blocked is confirming a value you entered yourself. Another role does the confirmation.</p></leo-step>
+  <leo-step title="Make one flow clickable right away"><p>One screen came first: a single flow that one role walks from start to finish.</p></leo-step>
+  <leo-step title="Run the big checks once, after the direction is set"><p>Full regression and independent cross-checks (a session other than the builder checks the result) ran once, after the screen's direction was confirmed.</p></leo-step>
+</leo-steps>
+
+<h2>What a first slice means</h2>
+<p>Since then I use this definition of a first slice.</p>
+<ul>
+<li><strong>What</strong>: a screen where one role can click through one flow from start to finish.</li>
+<li><strong>When scope is settled</strong>: when the user clicks it at a real URL. Scope is not signed off through documents or tables.</li>
+<li><strong>What waits</strong>: no other screens, modules, or features before that, even if the brief asks for several modules.</li>
+<li><strong>How many agents</strong>: until the first slice is clicked, at most two sessions produce deliverables.</li>
+</ul>
+<p>This definition is now part of my agent working guidelines, with this episode's 3 hours 15 minutes and 67 rows recorded as the failure example.</p>
+
+<h2>A first slice without a server</h2>
+<p>In another practice project the same week (a master data management tool), I compared two places to store data.</p>
+<table>
+<thead><tr><th>Option</th><th>Gain</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>A. SQLite inside the browser</td><td>About 1,200 lines of server code removed. Deploying is copying files</td><td>Each browser has its own data. Permission checks run only in the browser</td></tr>
+<tr><td>B. One SQLite on the server</td><td>Everyone sees the same records. Permission checks run on the server</td><td>Server code remains</td></tr>
+</tbody>
+</table>
+<p>On November 26 we chose A. The demo switches roles inside a single browser, so A was enough. Two things were kept in exchange. All data access went into a single file (<code>db.js</code>), so moving to B means replacing only that file. And A's limit went into the proposal: if several departments need to see the same records, server storage is the next step.</p>
+<p>The restarted business tool also shipped its first slice on an in-browser database, with the switch point decided up front.</p>
+<leo-pipeline>
+  <leo-stage title="First slice">In-browser DB, test data only</leo-stage>
+  <leo-stage title="Click and confirm">Scope settled</leo-stage>
+  <leo-stage title="New backend">Rust · Axum · SQLx · PostgreSQL</leo-stage>
+  <leo-stage title="Real data">After testing on the backend</leo-stage>
+</leo-pipeline>
+<p>Real customer data goes in only after the new backend has been built and tested. Until then the in-browser database holds test data only. The backend's business tables and API also wait until the first slice is confirmed. Start with technology sized for now, and write down what it costs.</p>
+
+<h2>The order I changed</h2>
+<leo-compare>
+  <leo-side label="Before"><p>Five modules split across seven leads at once. Scope signed off through long tables. Checks rerun on every fix.</p></leo-side>
+  <leo-side label="Now"><p>One flow shipped as a screen first. Scope settled when it is clicked. Big checks run once, after the direction is set.</p></leo-side>
+</leo-compare>
+<p>Now I build the thing to click first, and widen only after clicking it.</p>
+</body>
+</html>

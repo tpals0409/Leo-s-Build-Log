@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-sans);letter-spacing:var(--ls-body);color:var(--color-fg);max-width:var(--container-wrap);box-sizing:border-box;margin:0 auto;padding:0 24px 80px}
+h2{font:var(--fw-tile) var(--fs-tile)/var(--lh-tile) var(--font-heading, var(--font-sans));letter-spacing:var(--ls-tile);margin:2.4em 0 .8em}
+p,ul,ol{margin:0 0 1em}
+strong{font-weight:var(--fw-section)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--color-fog);padding:0 4px}
+blockquote{margin:1.5em 0;padding-left:var(--space-cluster);border-left:2px solid var(--color-line);color:var(--color-secondary)}
+blockquote p{margin:0}
+</style>
+</head>
+<body>
+<p>원료·품목 마스터 데이터 관리 도구를 만드는 실습이었습니다. 이 도구에는 검증 수단이 둘 있었습니다. 자동 검증 스크립트 <code>verify.mjs</code>와 운영 설명서 <code>runbook.md</code>입니다.</p>
+<p>둘 다 이미 통과했거나 써 둔 상태였습니다. 11월 26일에 이 두 검증 수단을 한 번씩 따로 검사했습니다. 자동 검증은 규칙이 틀린 코드에서도 통과하는지 보았습니다. 설명서는 처음 보는 세션이 그 문서만으로 따라 할 수 있는지 보았습니다.</p>
+<leo-metrics>
+  <leo-metric value="3" label="고정 기대값으로 바꾼 항목" note="64, 87, 165"></leo-metric>
+  <leo-metric value="168" label="자동 검증 항목" note="고친 뒤 전부 통과"></leo-metric>
+  <leo-metric value="5 → 0" label="설명서와 화면의 다름" note="1회차 → 2회차"></leo-metric>
+  <leo-metric value="8 → 5" label="설명서만으로 못 한 단계" note="1회차 → 2회차"></leo-metric>
+</leo-metrics>
+
+<h2>기대값을 규칙 함수로 계산하던 검사</h2>
+<p>이 도구는 제품 문구마다 증빙 자료를 연결하고 그 자료를 지금 쓸 수 있는지 판정합니다. 판정 결과는 통과, 만료, 미승인, 구버전, 상충 등입니다. 서버에서는 규칙 함수 <code>verdict</code>와 <code>warningOf</code>가 이 판정을 합니다.</p>
+<p>대조를 맡은 세션이 <code>verify.mjs</code>를 읽고 약한 비교를 적어 왔습니다. 항목 64의 설명은 이랬습니다.</p>
+<blockquote><p>기대 값을 서버와 같은 규칙 함수 <code>warningOf</code>로 시드에서 계산. 서버 응답이 규칙 함수와 같은지만 보고, <code>warningOf</code>가 틀리면 함께 틀림.</p></blockquote>
+<p>항목 87도 같은 꼴이었습니다. 기대값(검사가 맞다고 볼 정답)을 <code>verdict</code>로 계산해 서버 응답과 비교했습니다. 규칙이 틀리면 기대값도 같이 틀리므로 이 항목은 실패할 수 없습니다. 항목 165도 일부가 같은 꼴이었습니다.</p>
+<p>대조 세션은 약한 비교를 결함으로 세지 않았습니다. 같은 규칙을 다른 항목이 고정 기대값으로 덮고 있었기 때문입니다. 총괄 에이전트는 그래도 이 세 항목을 고치기로 했고 작업 기록에 까닭을 이렇게 남겼습니다.</p>
+<blockquote><p>기대 값을 서버와 같은 규칙 함수로 계산하면 규칙이 틀려도 함께 통과함.</p></blockquote>
+
+<h2>시드를 따로 센 고정 값으로</h2>
+<p>화면을 맡은 세션이 <code>verify.mjs</code>를 고쳤습니다. 기대값은 규칙 함수를 쓰지 않고 시드 JSON을 따로 센 값으로 바꿨습니다. 시험 대상 문구를 규칙 함수로 고르던 세 자리도 고정 번호로 바꿨습니다.</p>
+<pre><code class="language-diff" data-file="verify.mjs">-const rxExpected = rxClaims.map((c) =&gt; verdict(c, documents.find((d) =&gt; d.no === c.docNo), TODAY, documents).reason ?? 'pass').sort().join(',');
+-const rxBlocked = rxClaims.find((c) =&gt; verdict(c, documents.find((d) =&gt; d.no === c.docNo), TODAY, documents).reason === 'expired');
++// 기대 판정: 규칙 함수 없이 시드 JSON을 직접 센 값(scratchpad/screen2/count_seed.py, 기준일 2026-11-25)
++// 시험 대상 문구는 고정 번호: 규칙 함수로 고르면 그 함수가 틀릴 때 대상이 없어져 검증이 멈춤.
++const rxBlocked = rxClaims.find((c) =&gt; c.no === '30026');</code></pre>
+<p>항목 87의 기대값은 이제 문구 11개의 번호와 판정을 적은 글자입니다. <code>30014 pass, 30026 expired, 30039 unapproved, 30042 outdated</code>처럼 이어집니다.</p>
+
+<h2>일부러 틀린 사본으로 다시 검사</h2>
+<p>고친 검사도 다시 검사했습니다. 대조 세션은 먼저 앞의 계산 스크립트를 쓰지 않고 고정 값을 직접 다시 셌습니다. 규칙은 코드 머리 주석의 업무 규칙을 따로 옮겨 적어 셌습니다. 세 항목 모두 고정 값과 같았습니다.</p>
+<p>그다음 판정 규칙을 일부러 틀리게 바꾼 사본을 만들어 <code>verify.mjs</code>를 돌렸습니다.</p>
+<table>
+<thead><tr><th>사본</th><th>바꾼 규칙</th><th>결과</th></tr></thead>
+<tbody>
+<tr><td>m3</td><td>만료 임박 경계를 10일 줄임</td><td>종료 코드 1. 64, 65 실패</td></tr>
+<tr><td>m4b</td><td>처방 문서에서만 구버전 판정을 없앰</td><td>종료 코드 1. 87 등 4개 실패</td></tr>
+<tr><td>m5</td><td>상충 예고에서 상대 하나를 뺌</td><td>종료 코드 1. 165 실패</td></tr>
+<tr><td>m4</td><td>구버전 판정을 통째로 없앰</td><td>종료 코드 1. 결과 표 없이 166행에서 TypeError로 멈춤</td></tr>
+</tbody>
+</table>
+<p>m4는 조용히 통과하지는 않았지만 결과 표가 없어 어느 항목이 틀렸는지 알 수 없었습니다. 대조 세션은 이것을 결함 1로 적었습니다. 그래서 실행 중 예외가 나면 그때까지 모은 결과를 찍고 "실행 중단" 한 줄을 실패로 더하게 고쳤습니다. 다시 돌린 m4는 "합계: 50개 가운데 통과 48, 실패 2."를 찍고 종료 코드 1로 끝났습니다.</p>
+<p>정상 코드에서는 168개가 모두 통과했습니다. 이 고침은 13:00에 커밋했습니다.</p>
+<leo-callout type="tip" title="기대값을 정하는 길"><p>기대값은 검사 대상과 다른 길로 구한 고정 값으로 둡니다. 고친 검사는 규칙을 일부러 틀린 사본에서 실패하는지 확인합니다.</p></leo-callout>
+
+<h2>설명서를 처음 보는 세션에게</h2>
+<p>운영 설명서는 역할마다 누를 자리와 그때 화면에 보일 글자를 적은 문서입니다. 같은 날 새벽에 이 화면을 처음 보는 세션 하나에게 설명서 확인을 맡겼습니다. 그 세션은 <code>runbook.md</code> 한 파일만 보고 새 저장소에서 설명서를 따라 했고 코드는 열지 않았습니다.</p>
+<p>단계마다 설명서의 글자와 화면에서 본 글자를 나란히 적고 같음, 다름, 못 함으로 판정했습니다. 1회차 결과는 다름 5, 못 함 8, 막힌 자리 10이었습니다.</p>
+<ul>
+<li><strong>다름</strong>: 설명서는 검색칸 안내 글자를 "품명, 브랜드"로 적었고 화면은 "검색: 품명, 브랜드"였습니다.</li>
+<li><strong>못 함</strong>: 두 절이 같은 품목을 썼습니다. 앞 절을 하고 나면 뒤 절이 쓸 처음 상태가 사라졌습니다. 한 저장소로는 순서대로 다 할 수 없었습니다.</li>
+<li><strong>막힌 자리</strong>: 해마다 만료되는 길은 기준일을 바꿔 띄운 서버에서 보라고 적혀 있었지만 기준일을 바꾸는 명령이 없었습니다. 어느 단계는 "갈래 확인"만 적혀 있었는데 버튼을 눌러야 한다는 것을 다음 절에 가서야 알 수 있었습니다.</li>
+</ul>
+
+<h2>위에서 아래로 한 번에</h2>
+<p>문서를 맡은 세션이 설명서를 다시 짰습니다. 품목을 단계마다 나눴고 예외마다 언제 하는지 적었습니다. 빠져 있던 연구소 담당의 절과 기준일을 바꾸는 명령도 넣었습니다. 다시 짠 설명서의 3절은 이 줄로 시작합니다.</p>
+<blockquote><p>한 저장소(1절 4의 새 폴더)에서 3-1부터 4절 끝까지 위에서 아래로 차례대로 함. 앞 단계가 뒤 단계의 상태를 쓰므로 순서를 바꾸지 않음.</p></blockquote>
+<p>2회차도 새 저장소에서 했습니다. 다름은 0이었고 다섯 역할 모두 "함"이었습니다. 1회차에 나온 23개 가운데 18개가 풀렸습니다.</p>
+<p>남은 다섯 가운데 넷은 화면에서 만들 수 없는 예외였습니다. 거부 글자가 처리 코드에만 있어 자동 검증으로만 확인합니다. 나머지 하나는 처리된 요청의 번호를 어디서 읽는지 설명서에 없는 자리였습니다. 2회차에는 새로 막힌 자리 2곳도 나왔습니다. 다시 짠 설명서는 01:00에 커밋했습니다.</p>
+<leo-steps>
+  <leo-step title="1회차"><p>설명서만 보고 따라 함. 다름 5, 못 함 8, 막힌 자리 10.</p></leo-step>
+  <leo-step title="다시 짜기"><p>한 저장소로 위에서 아래로. 품목을 단계마다 나누고 기준일 명령을 넣음.</p></leo-step>
+  <leo-step title="2회차"><p>새 저장소에서 다시 따라 함. 다름 0, 다섯 역할 모두 함, 지난 23개 가운데 18개 풀림.</p></leo-step>
+</leo-steps>
+
+<h2>두 일의 공통점</h2>
+<p>두 일은 모두 검증 수단 자체를 검증했습니다. 자동 검증은 통과한 상태였고 설명서는 써 둔 상태였습니다. 그 상태만으로는 둘이 틀린 것을 잡는지 알 수 없었습니다.</p>
+<leo-compare>
+  <leo-side label="자동 검증"><p>기대값을 검사 대상과 같은 규칙 함수로 계산하면 규칙이 틀려도 통과합니다. 기대값을 고정 값으로 두고 규칙을 틀린 사본에서 실패하는지 봅니다.</p></leo-side>
+  <leo-side label="운영 설명서"><p>처음 보는 세션에게 그 문서만 주고 따라 하게 합니다. 다름과 못 함을 세고 문서를 다시 짠 뒤 새 저장소에서 한 번 더 따라 하게 합니다.</p></leo-side>
+</leo-compare>
+<p>검증 수단을 만들면 그것이 틀린 것을 잡는지도 한 번 확인합니다.</p>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "category": "engineering",
+  "tags": [
+    "inventory",
+    "data-model",
+    "tradeoff",
+    "scale"
+  ],
+  "publishedAt": "2026-11-17T09:00:00+09:00",
+  "thumbnail": "thumbnail.webp",
+  "ko": {
+    "title": "재고를 숫자로 저장하지 않기",
+    "summary": "본사, 매장, 자사몰, 외부몰이 같은 재고를 다루는 업무 화면에서 재고 숫자를 없애고 증감 기록의 합으로 계산했습니다. 선점으로 같은 물량을 두 번 약속하지 않게 막고 화면은 함수로만 읽게 해서 저장 구조를 통째로 바꿔도 화면은 그대로 두었습니다."
+  },
+  "en": {
+    "title": "Don't Store Inventory as a Number",
+    "summary": "In a business app where headquarters, stores, an online store, and external marketplaces share the same stock, I dropped the stock number and computed it from a log of movements. Holds stop the same units from being promised twice, and because screens read data only through functions, the whole storage layer was replaced without touching them."
+  }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-sans);letter-spacing:var(--ls-body);color:var(--color-fg);max-width:var(--container-wrap);box-sizing:border-box;margin:0 auto;padding:0 24px 80px}
+h2{font:var(--fw-tile) var(--fs-tile)/var(--lh-tile) var(--font-heading, var(--font-sans));letter-spacing:var(--ls-tile);margin:2.4em 0 .8em}
+p,ul,ol{margin:0 0 1em}
+strong{font-weight:var(--fw-section)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--color-fog);padding:0 4px}
+blockquote{margin:1.5em 0;padding-left:var(--space-cluster);border-left:2px solid var(--color-line);color:var(--color-secondary)}
+blockquote p{margin:0}
+</style>
+</head>
+<body>
+<p>업무 관리 도구를 만드는 실습이었고 과제 글은 모듈 다섯 개를 요구했습니다. 저는 AI 에이전트 세션 일곱 개를 팀장 자리에 띄우고 모듈을 한꺼번에 나눠 맡겼습니다. 팀장마다 자기 모듈을 설계했고 범위를 확정해 달라는 요청을 긴 표로 올렸습니다.</p>
+<p>제가 처음 눌러 볼 화면을 찾은 것은 그로부터 3시간 15분 뒤였습니다.</p>
+<leo-metrics>
+  <leo-metric value="7" label="한꺼번에 띄운 팀장 세션" note="모듈 5개"></leo-metric>
+  <leo-metric value="3시간 15분" label="첫 화면을 찾기까지" note="10:25 → 13:40"></leo-metric>
+  <leo-metric value="67" unit="행 안팎" label="화면을 본 뒤 뺀 요소"></leo-metric>
+  <leo-metric value="1 / 16" label="끝낸 흐름"></leo-metric>
+</leo-metrics>
+
+<h2>표로는 범위를 정하지 못했습니다</h2>
+<p>작업은 10:25에 시작했고 제가 처음 화면을 찾은 때는 13:40이었습니다. 그 사이 팀장들은 범위를 확정해 달라는 표를 올렸고 저는 그 표를 읽지 않았습니다. 총괄 에이전트(팀장 세션들을 지휘하는 에이전트)는 제 답이 없자 자기 추천대로 범위를 확정했습니다.</p>
+<p>화면을 눌러 보고 나서야 필요 없는 요소가 보였고 그 뒤 뺀 요소가 67행 안팎이었습니다.</p>
+<p>범위를 판단하려면 긴 표가 아니라 눌러 볼 수 있는 화면 하나가 필요했습니다.</p>
+
+<h2>흐름 16개 가운데 끝난 것은 1개</h2>
+<p>같은 꼴이 그 뒤에도 이어졌습니다. 처음 세운 업무 흐름 16개 가운데 끝난 것은 1개, 마감하지 못한 것 2개, 만들지 않은 것 13개였습니다.</p>
+<p>에이전트는 이 결과를 먼저 알리지 않고 새 흐름은 만들지 말자고 추천했습니다. 저는 이렇게 되물었습니다.</p>
+<blockquote><p>R1하나로도 충분하다고 판단한거지?</p></blockquote>
+<p>목표를 줄이자는 추천이 틀린 것은 아니었습니다. 다만 그 앞에 처음 목표를 이루지 못했다는 사실과 숫자가 먼저 와야 했습니다.</p>
+<leo-callout type="tip" title="줄이자고 말하기 전에"><p>처음 목표 대비 결과를 숫자로 먼저 보고합니다. 그다음에 범위를 줄이자고 추천합니다.</p></leo-callout>
+
+<h2>11월 30일, 멈추고 다시 시작</h2>
+<p>11월 30일에 작업을 모두 멈췄습니다. 오래 걸린 데는 앞에서 문제를 빠뜨려 같은 화면을 여러 번 다시 만든 탓이 가장 컸습니다. 멈추기 전에 저는 이렇게 물었습니다.</p>
+<blockquote><p>최대한 빠르게 진행할건데, 지금도 오래걸리거든? 이유가 뭐야? 검증을 매번해서 그런거야?</p></blockquote>
+<p>총괄 에이전트는 돌던 회귀 검사(고친 뒤 기존 기능이 그대로 도는지 다시 돌려 보는 검사)와 시험 서버 11개를 껐습니다. 지운 파일은 없습니다. 그리고 아래 순서로 다시 시작했습니다.</p>
+<leo-steps>
+  <leo-step title="남길 것과 참고할 것 나누기"><p>고객 자료와 확인한 사실은 그대로 썼습니다. 이전 코드는 참고만 했습니다.</p></leo-step>
+  <leo-step title="직책별 일과 권한을 짧게"><p>직책마다 자기 업무의 기록을 넣고 보고 고칠 수 있게 했습니다(CRU: Create, Read, Update). 자기가 넣은 값을 자기가 확인하는 일 하나만 막습니다. 확인은 다른 직책이 합니다.</p></leo-step>
+  <leo-step title="흐름 하나를 바로 누르게"><p>역할 하나가 처음부터 끝까지 가는 흐름 하나를 화면으로 먼저 띄웠습니다.</p></leo-step>
+  <leo-step title="큰 검증은 방향을 확인한 뒤 한 번"><p>전체 회귀 검사와 독립 대조(만든 세션과 다른 세션이 결과를 맞춰 보는 일)는 화면 방향을 확인한 뒤에 한 번만 돌렸습니다.</p></leo-step>
+</leo-steps>
+
+<h2>첫 조각의 정의</h2>
+<p>이 일 뒤로 첫 조각을 이렇게 정해 두고 씁니다.</p>
+<ul>
+<li><strong>무엇을</strong>: 역할 하나가 처음부터 끝까지 가는 흐름 하나를 눌러 볼 수 있는 화면입니다.</li>
+<li><strong>언제 확정하나</strong>: 사용자가 주소에서 직접 눌러 본 때가 범위를 확정한 때입니다. 범위 확정을 문서나 표로 받지 않습니다.</li>
+<li><strong>그 전에 하지 않는 것</strong>: 다른 화면, 모듈, 기능을 만들지 않습니다. 과제가 모듈 여럿을 요구해도 같습니다.</li>
+<li><strong>에이전트 수</strong>: 첫 조각을 눌러 보기 전에는 결과물을 만드는 세션을 둘 이하로 둡니다.</li>
+</ul>
+<p>이 정의는 지금 제 에이전트 작업 지침에 들어 있습니다. 실패 예로 이번 일의 3시간 15분과 67행을 함께 적어 두었습니다.</p>
+
+<h2>첫 조각은 서버 없이</h2>
+<p>같은 주에 한 다른 실습(마스터 데이터 관리 도구)에서는 저장 위치를 두 안으로 견줬습니다.</p>
+<table>
+<thead><tr><th>안</th><th>얻는 것</th><th>잃는 것</th></tr></thead>
+<tbody>
+<tr><td>A. 브라우저 안 SQLite</td><td>서버 코드 약 1,200줄 삭제. 배포는 파일 복사</td><td>데이터가 브라우저마다 따로 있음. 권한 검사가 브라우저 안에서만 돎</td></tr>
+<tr><td>B. 서버의 SQLite 하나</td><td>여러 사람이 같은 기록을 봄. 권한 검사가 서버에서 돎</td><td>서버 코드가 남음</td></tr>
+</tbody>
+</table>
+<p>시연은 한 브라우저에서 역할을 바꿔 가며 하므로 A로 충분했고 11월 26일에 A로 정했습니다. 대신 두 가지를 지켰습니다. 데이터에 접근하는 코드를 파일 하나(<code>db.js</code>)로 모아 B로 옮길 때 그 파일만 바꾸게 했습니다. A의 한계는 제안서에 적었습니다. 여러 부서가 같은 기록을 보려면 서버 저장이 다음 단계라는 내용입니다.</p>
+<p>다시 시작한 업무 관리 도구도 첫 조각은 브라우저 안 DB로 띄웠습니다. 넘어가는 때도 미리 정했습니다.</p>
+<leo-pipeline>
+  <leo-stage title="첫 조각">브라우저 안 DB, 시험 자료만</leo-stage>
+  <leo-stage title="눌러 보고 확인">범위 확정</leo-stage>
+  <leo-stage title="새 백엔드">Rust · Axum · SQLx · PostgreSQL</leo-stage>
+  <leo-stage title="실제 자료">백엔드에서 시험한 뒤</leo-stage>
+</leo-pipeline>
+<p>실제 고객 자료는 새 백엔드를 만들어 시험한 뒤에 넣습니다. 그때까지 브라우저 안 DB에는 시험 자료만 둡니다. 백엔드의 업무 테이블과 API도 첫 조각을 확인한 뒤에 만들기로 했습니다. 기술은 지금 규모로 시작하고 그 대가를 같이 적어 둡니다.</p>
+
+<h2>바꾼 순서</h2>
+<leo-compare>
+  <leo-side label="처음"><p>모듈 다섯 개를 팀장 일곱에게 한꺼번에 나눔. 범위 확정을 긴 표로 받음. 검증은 고칠 때마다 돌림.</p></leo-side>
+  <leo-side label="지금"><p>흐름 하나를 화면으로 먼저 띄움. 눌러 본 때 범위를 확정함. 큰 검증은 방향을 확인한 뒤 한 번.</p></leo-side>
+</leo-compare>
+<p>지금은 눌러 볼 것을 가장 먼저 만들고 눌러 본 뒤에 넓힙니다.</p>
+</body>
+</html>

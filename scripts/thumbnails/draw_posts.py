@@ -1,0 +1,54 @@
+import sys
+from draw_2 import render
+
+
+def first_slice(s):
+    s.shadow(120, 160, 300, 120)
+    for i in range(5):
+        s.box(0, i * 66, 0, 240, 60, 200, 'sand' if i % 2 == 0 else 'cream', order=i)
+    s.shadow(400, -60, 140, 60)
+    s.box(330, -120, 0, 240, 60, 200, 'brand', order=10)
+
+
+def movements(s):
+    s.shadow(-60, 60, 260, 100)
+    for i, (x, y, z) in enumerate([(-200, 0, 0), (-90, 0, 0), (-200, 110, 0), (-145, 55, 100)]):
+        s.box(x, y, z, 100, 100, 100, 'cream', order=i)
+    s.box(-90, 110, 0, 100, 100, 100, 'cream', order=4)
+    s.box(-55, 160, 40, 30, 6, 40, 'brand', order=5)
+    s.shadow(200, -60, 150, 60)
+    for i in range(7):
+        s.box(130, -140, i * 14, 150, 190, 10, 'paper' if i % 2 == 0 else 'sand', order=10 + i)
+
+
+def magnifiers(s):
+    s.shadow(0, 0, 300, 110)
+    s.box(120, 120, 0, 220, 50, 40, 'charcoal', order=0)
+    s.cyl(0, 0, 0, 200, 34, 'steel', top='#E7D1B5', order=1)
+    s.cyl(0, 0, 34, 170, 2, 'paper', top='#FFFFFF', order=2)
+    s.box(30, 30, 36, 130, 26, 20, 'sand', order=3)
+    s.cyl(-30, -30, 36, 70, 18, 'brand', top='#F6EBDD', order=4)
+
+
+def ship_queue(s):
+    s.shadow(-80, 40, 250, 100)
+    s.box(-240, -60, 0, 300, 220, 16, 'sand', order=0)
+    s.box(-240, -60, 16, 300, 14, 30, 'sand', order=1)
+    s.box(-240, 146, 16, 300, 14, 30, 'sand', order=2)
+    for i in range(6):
+        s.box(-215 + i * 4, -30, 16 + i * 10, 240, 160, 6, 'paper' if i % 2 == 0 else 'cream', order=3 + i)
+    s.shadow(220, -120, 120, 50)
+    s.box(150, -190, 0, 140, 140, 60, 'charcoal', order=20)
+    s.cyl(220, -120, 60, 46, 30, 'brand', order=21)
+
+
+SCENES = {
+    'start-with-one-clickable-slice': first_slice,
+    'inventory-as-movements': movements,
+    'verifying-the-verifier': magnifiers,
+    'agents-shipping-every-fix': ship_queue,
+}
+
+if __name__ == '__main__':
+    for name in (sys.argv[1:] or SCENES):
+        render(name, SCENES[name])

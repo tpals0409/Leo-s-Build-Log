@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<style>
+body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-sans);letter-spacing:var(--ls-body);color:var(--color-fg);max-width:var(--container-wrap);box-sizing:border-box;margin:0 auto;padding:0 24px 80px}
+h2{font:var(--fw-tile) var(--fs-tile)/var(--lh-tile) var(--font-heading, var(--font-sans));letter-spacing:var(--ls-tile);margin:2.4em 0 .8em}
+p,ul,ol{margin:0 0 1em}
+strong{font-weight:var(--fw-section)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--color-fog);padding:0 4px}
+blockquote{margin:1.5em 0;padding-left:var(--space-cluster);border-left:2px solid var(--color-line);color:var(--color-secondary)}
+blockquote p{margin:0}
+</style>
+</head>
+<body>
+<p>가구 제조·유통사의 월결산 ERP를 만드는 실습이었습니다. 저는 오케스트레이터 에이전트(하위 에이전트 세션들에게 일을 나눠 주는 에이전트)에게 일을 맡기면서 14:15에 반영 범위를 이렇게 정했습니다.</p>
+<blockquote><p>커밋과 배포는 이번 작업에 포함</p></blockquote>
+<p>push는 빼고 커밋과 배포는 에이전트가 하라는 허락이었습니다. 이 허락에는 언제까지라는 말이 없었습니다.</p>
+<leo-metrics>
+  <leo-metric value="46" unit="회" label="커밋 명령"></leo-metric>
+  <leo-metric value="31" unit="회" label="배포 명령"></leo-metric>
+  <leo-metric value="7~16" unit="분" label="낱말 지시 하나가 배포본에 보이기까지"></leo-metric>
+  <leo-metric value="304" unit="개" label="오케스트레이터 한 세션이 받은 글"></leo-metric>
+</leo-metrics>
+
+<h2>지시 한 줄에 커밋 한 번, 배포 한 번</h2>
+<p>v1 체크아웃 보고는 16:55에 받았습니다. 그 뒤 저는 배포본을 보며 표 제목, 경보 문장, 버튼 모양을 지적했습니다. 에이전트는 지적 한 줄을 작업 단위 하나로 만들었고 단위마다 커밋하고 다시 배포했습니다. 그렇게 생긴 단위가 U17부터 U50까지입니다.</p>
+<leo-timeline>
+  <leo-milestone date="17:29" title="경보를 한 문장으로"><p>커밋, 재배포</p></leo-milestone>
+  <leo-milestone date="17:32" title="표 제목 변경"><p>커밋, 재배포</p></leo-milestone>
+  <leo-milestone date="17:37" title="버튼과 링크 모양 세 곳"><p>커밋, 재배포</p></leo-milestone>
+  <leo-milestone date="17:41" title="표 제목 다시 변경"><p>커밋, 재배포</p></leo-milestone>
+  <leo-milestone date="17:44" title="제목과 경보에서 숫자 빼기"><p>커밋, 재배포</p></leo-milestone>
+</leo-timeline>
+<p>17:29부터 17:44까지 15분 사이에 배포가 다섯 번이었고 낱말 지시 하나가 배포본에서 확인되기까지는 7~16분이 걸렸습니다. 20:18에 제가 로컬 주소로 옮긴 뒤에도 배포본 확인은 6번 더 있었습니다.</p>
+<p>막을 장치도 비어 있었습니다. 명령 실행 전에 도는 hook은 <code>git commit</code>과 <code>git push</code>에만 반응했고 배포 명령 <code>wrangler deploy</code>는 대상 밖이었습니다. hook은 커밋 명령에 45번 물었고 45번 모두 실행됐습니다.</p>
+
+<h2>오케스트레이터 한 세션이 받은 글 304개</h2>
+<p>오케스트레이터 세션 하나가 그날 받은 글은 304개였습니다. 하위 에이전트의 글 214개, 알림 18개, 제 글 72개입니다. 이 세션의 컨텍스트는 3번 넘쳤습니다.</p>
+<p>같은 세션이 하위 세션의 권한 요청에도 답했습니다. 응답은 273회였고 그 가운데 거부가 8회였습니다.</p>
+<table>
+<thead><tr><th>거부한 요청</th><th>횟수</th></tr></thead>
+<tbody>
+<tr><td>삭제</td><td>4</td></tr>
+<tr><td>넓은 검색</td><td>2</td></tr>
+<tr><td><code>/tmp</code> 쓰기</td><td>1</td></tr>
+<tr><td>이미 끝난 일</td><td>1</td></tr>
+</tbody>
+</table>
+
+<h2>허락에 끝나는 때가 없었습니다</h2>
+<p>14:15의 허락에는 범위가 있었습니다. 커밋과 배포는 하고 push는 하지 않는다는 범위입니다. 끝나는 때는 없었습니다. 그래서 v1을 넘긴 뒤의 고침에도 같은 허락이 그대로 쓰였고 고침 지시마다 반영이 되풀이됐습니다.</p>
+
+<h2>잘 된 자리에는 셋이 있었습니다</h2>
+<p>같은 날에도 오류 지적이 한 번도 없던 자리가 있었습니다. 월결산의 계산값입니다.</p>
+<table>
+<thead><tr><th>자리</th><th>먼저 있던 대조 자료</th><th>만든 쪽과 다른 대조</th><th>스크립트</th><th>결과</th></tr></thead>
+<tbody>
+<tr><td>계산값</td><td>기대값(나와야 하는 정답) 표, 원문 코드</td><td>다른 세션(Codex)의 독립 재계산</td><td><code>verify.mjs</code></td><td>제 오류 지적 0개</td></tr>
+<tr><td>화면 낱말과 요소</td><td>없음</td><td>없음</td><td>없음</td><td>화면에 대한 제 글 61개</td></tr>
+<tr><td>반영</td><td>허락의 끝나는 때 없음</td><td>없음</td><td>hook이 커밋만 물음</td><td>커밋 명령 46회, 배포 명령 31회</td></tr>
+</tbody>
+</table>
+<p>계산값에서는 오케스트레이터가 시드와 API 응답만으로 대조하는 스크립트를 따로 짰고 이 스크립트가 거래처 잔액에서 빠진 위약금 수금을 배포 전에 잡았습니다.</p>
+<p>낱말에는 맞춰 볼 자료가 없었습니다. 화면에 재경팀이 쓰는 회계 용어를 쓰라는 지시는 문장으로만 전달됐습니다. 17:02에 대조해 보니 메뉴 7개 가운데 4개의 낱말이 고객 원문에 한 줄도 나오지 않았습니다.</p>
+
+<h2>규칙 문장은 이미 있었습니다</h2>
+<p>11월 17일 회고에서 저는 지침에 두 줄을 넣었습니다. 쓰는 사람의 일을 먼저 본다는 줄과 반영은 따로 시킬 때만 한다는 줄입니다. 두 줄이 지침에 있었는데도 이날 같은 꼴이 다시 나왔습니다.</p>
+<p>그래서 문장만 늘리지 않았습니다. 계산값 자리에서 통한 세 가지(먼저 있는 대조 자료, 만든 쪽과 다른 자리의 대조, 스크립트)를 빈 자리로 옮겼습니다.</p>
+
+<h2>바꾼 방식</h2>
+<leo-steps>
+  <leo-step title="허락에 끝나는 때 받기"><p>반영을 묶어 허락받으면 범위와 끝나는 때를 함께 기록합니다. 끝나는 때가 없으면 그 자리에서 묻습니다. 끝난 뒤의 반영은 다시 시킬 때만 합니다.</p></leo-step>
+  <leo-step title="고침은 로컬에서 보이는 데까지"><p>체크아웃한 결과물에 지시가 이어지면 에이전트가 제가 볼 로컬 주소를 먼저 알립니다. 고침은 그 주소에서 보이는 데까지만 합니다.</p></leo-step>
+  <leo-step title="반영 대기 목록에 한 줄"><p>지시마다 단위를 새로 만들지 않습니다. 목록에 지시 시각, 지시 글, 고친 파일, 로컬에서 보인 시각을 한 줄로 적습니다.</p></leo-step>
+  <leo-step title="반영은 시킬 때 한 번"><p>커밋, 배포, 문서 맞춤, 기록은 제가 반영을 시킬 때 한 번에 합니다. 기능이나 데이터를 바꾸는 지시는 이 묶음에서 빼고 새로 체크인합니다.</p></leo-step>
+</leo-steps>
+<p>나머지 자리에는 규칙 문장 대신 세 가지를 붙였습니다.</p>
+<ul>
+<li><strong>대조 자료</strong>: 화면에 쓸 낱말마다 고객 원문의 행을 적은 낱말 사전을 화면보다 먼저 만듭니다. 원문에 없는 낱말은 제가 정합니다.</li>
+<li><strong>다른 자리</strong>: 낱말과 요소의 쓰임은 만든 세션과 다른 세션이 대조합니다. 첫 결과물을 저에게 넘기기 전에 합니다.</li>
+<li><strong>hook</strong>: 반영 명령에 <code>wrangler deploy</code>를 넣습니다. 삭제, 폴더 밖 쓰기, 되돌리기, 넓은 검색도 hook이 이름으로 가려 묻거나 막습니다.</li>
+</ul>
+<leo-callout type="note" title="다음 실습에서 잴 것"><p>완료 기준은 v1 체크아웃 뒤 화면 1개당 제 글 5개 이하입니다. 이번에는 화면 7개에 69개였습니다. 낱말 지시가 로컬 화면에 나오기까지 7분 이상 걸리거나 컨텍스트가 3번 이상 넘치면 실패로 봅니다.</p></leo-callout>
+
+<leo-compare>
+  <leo-side label="그날"><p>끝나는 때 없는 반영 허락. 지시 한 줄마다 단위, 커밋, 배포. hook은 커밋만 물음.</p></leo-side>
+  <leo-side label="바꾼 뒤"><p>허락에 끝나는 때를 받음. 지시는 로컬까지 고치고 반영 대기 목록에 한 줄. 반영은 시킬 때 한 번. hook이 배포 명령도 물음.</p></leo-side>
+</leo-compare>
+<p>에이전트에게 반영을 맡길 때는 이제 범위와 함께 끝나는 때를 적습니다.</p>
+</body>
+</html>

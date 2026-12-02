@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-sans);letter-spacing:var(--ls-body);color:var(--color-fg);max-width:var(--container-wrap);box-sizing:border-box;margin:0 auto;padding:0 24px 80px}
+h2{font:var(--fw-tile) var(--fs-tile)/var(--lh-tile) var(--font-heading, var(--font-sans));letter-spacing:var(--ls-tile);margin:2.4em 0 .8em}
+p,ul,ol{margin:0 0 1em}
+strong{font-weight:var(--fw-section)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--color-fog);padding:0 4px}
+blockquote{margin:1.5em 0;padding-left:var(--space-cluster);border-left:2px solid var(--color-line);color:var(--color-secondary)}
+blockquote p{margin:0}
+</style>
+</head>
+<body>
+<p>It was a practice project: business screens for a company that sells shoes through its stores, its own online store, and external marketplaces. Staff at headquarters, the stores, the online store, and the marketplaces pick up the same products, orders, and stock from one another. This post records how those screens store inventory.</p>
+<p>The short version: I did not store the stock number. Stock was computed as the sum of a movement log. Units already promised were held separately.</p>
+
+<h2>Four places share the same stock</h2>
+<p>One of the company's stores was writing a single sale into five places. Headquarters receiving, store sales, online orders, and marketplace shipments all add to and take from the same stock.</p>
+<p>With that structure, inventory needs atomicity. In the retrospective I asked whether the same solution would make sense for a tiny corner shop, and this was my call:</p>
+<blockquote><p>In the end, what matters is engineering that fits the scale.</p></blockquote>
+<p>Since then I size a solution by how many people and how many places handle the same information. This company was a case of four places sharing one stock.</p>
+
+<h2>A movement log instead of a number</h2>
+<p>When the storage layer was rebuilt, the stock-number field went away. Every receipt, sale, return pickup, transfer, and adjustment appends one line to <code>stock_movement</code>. Lines are never edited, only appended. Stock at a location is the sum of that location's lines.</p>
+<leo-compare>
+  <leo-side label="Store the number"><p>One stock field, edited on every operation. Nothing records why the number is what it is.</p></leo-side>
+  <leo-side label="Store the movements"><p>One line appended per operation. Stock is the sum. Every number has the lines behind it.</p></leo-side>
+</leo-compare>
+<p>Starting quantities that no record could explain were filled in with lines whose reason is "opening stock". Recomputing from the log changed two headquarters stock values from what the old screen showed (6 to 8, 5 to 6). The new values match the receiving and shipping records.</p>
+<p>A check script ran about 80 operations and all of them passed. Total stock matched opening plus receipts, sales, return pickups, exchange shipments, and adjustments. Transfers between locations and inspection results summed to zero.</p>
+
+<h2>On-hand stock and available stock</h2>
+<p>A single number could not tell two things apart. For example, if a store has three pairs on the shelf but one is promised to a prepaid customer, only two can be sold.</p>
+<p>So holds live separately in <code>stock_hold</code>: units reserved by prepayments, online orders, and exchanges. Available stock is on-hand stock minus the holds at that location.</p>
+<pre><code class="language-ts" data-file="src/lib/store.ts">const free = (loc: number, skuId: number, except?: StockHold) =&gt; stock(loc, skuId) - held(loc, skuId, except);
+export const qty = (loc: Loc, id: string) =&gt; stock(locId(loc), Number(id));
+export const total = (id: string) =&gt; LOCS.reduce((a, l) =&gt; a + qty(l, id), 0);
+export const avail = (loc: Loc, id: string) =&gt; free(locId(loc), Number(id));</code></pre>
+<p>A prepayment is refused when there are no units to hold. It looks at headquarters, then other stores, then incoming stock, and if none has units it is not accepted. The point of holds is to never promise the same units to two customers.</p>
+<p>The screens show the distinction too. The default number is available stock. When there are holds, available and on-hand are shown together. Available stock is the value that decides whether an operation can go through. The quantities for choosing a shipping location, marketplace shipments, and headquarters shipments are also judged against available stock.</p>
+
+<h2>Screens read only through functions</h2>
+<p>I first asked whether moving the back-office data to the real structure would be expensive. The agent answered that a full replacement would be expensive and a step-by-step one would be cheap. A full replacement meant rewriting 25 operation functions and four screens, and the presentation depended on the current build. Its first recommended step was the movement log and holds.</p>
+<p>The reason a step-by-step change looked cheap was on the screen side. Screens never read stored values directly. They read and wrote data only through functions like <code>qty()</code>, <code>total()</code>, and <code>actions</code>. Keep those names and shapes, and the inside can change with almost no screen edits.</p>
+<p>I still asked for the full replacement, and the storage layer became 28 ERD tables. Midway, the agent started editing four screens at once. I stopped it and narrowed the scope to storage. Another session was redesigning the screens at the time. The storage agent kept the names and shapes the screens used, and not a single screen file changed.</p>
+<leo-metrics>
+  <leo-metric value="28" label="Tables in the new storage layer"></leo-metric>
+  <leo-metric value="25" label="Operation functions rewritten"></leo-metric>
+  <leo-metric value="0" label="Screen files changed in the swap"></leo-metric>
+  <leo-metric value="~80" label="Operations run by the check script" note="All passed"></leo-metric>
+</leo-metrics>
+<p>One more thing was kept for the same reason. Returns and exchanges stayed at the screens' three steps, because splitting them into four would break the screens' step check. Things the screens newly had to show, such as available stock, were added on the screen side after the storage swap. I did not get to check how those screens behaved that day.</p>
+
+<h2>The remaining limit</h2>
+<p>These screens have no server and store data only in the browser's localStorage. So several people cannot share the data. The practice app does not yet handle the very scale that called for atomicity.</p>
+<p>Two things were confirmed. With stock as the sum of a log and promises as holds, on-hand and available stock separate. With screens reading only through functions, the whole storage layer can be replaced while the screens stay as they are.</p>
+</body>
+</html>

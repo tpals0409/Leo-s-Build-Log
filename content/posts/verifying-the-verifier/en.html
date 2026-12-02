@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-sans);letter-spacing:var(--ls-body);color:var(--color-fg);max-width:var(--container-wrap);box-sizing:border-box;margin:0 auto;padding:0 24px 80px}
+h2{font:var(--fw-tile) var(--fs-tile)/var(--lh-tile) var(--font-heading, var(--font-sans));letter-spacing:var(--ls-tile);margin:2.4em 0 .8em}
+p,ul,ol{margin:0 0 1em}
+strong{font-weight:var(--fw-section)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--color-fog);padding:0 4px}
+blockquote{margin:1.5em 0;padding-left:var(--space-cluster);border-left:2px solid var(--color-line);color:var(--color-secondary)}
+blockquote p{margin:0}
+</style>
+</head>
+<body>
+<p>This was a practice project: a master data management tool for raw materials and products. The tool had two means of verification. One was an automated check script, <code>verify.mjs</code>. The other was an operations runbook, <code>runbook.md</code>.</p>
+<p>Both were already passing or already written. On November 26, each of them was tested on its own. For the automated check, the question was whether it still passed against code with a wrong rule. For the runbook, the question was whether a session that had never seen the app could follow it using only that document.</p>
+<leo-metrics>
+  <leo-metric value="3" label="Checks moved to fixed expectations" note="64, 87, 165"></leo-metric>
+  <leo-metric value="168" label="Automated checks" note="all passing after the fix"></leo-metric>
+  <leo-metric value="5 → 0" label="Runbook vs. screen mismatches" note="run 1 → run 2"></leo-metric>
+  <leo-metric value="8 → 5" label="Steps the runbook alone could not get through" note="run 1 → run 2"></leo-metric>
+</leo-metrics>
+
+<h2>A check that computed its expectations with the rule function</h2>
+<p>The tool links an evidence document to each product claim and decides whether that document can be used right now. The verdict has branches such as pass, expired, unapproved, outdated, and conflict. On the server, the rule functions <code>verdict</code> and <code>warningOf</code> make this decision.</p>
+<p>The session assigned to cross-checking read <code>verify.mjs</code> and reported weak comparisons. Its note on check 64 read:</p>
+<blockquote><p>Computes the expected value from the seed with <code>warningOf</code>, the same rule function the server uses. It only checks that the server response matches the rule function. If <code>warningOf</code> is wrong, both are wrong together.</p></blockquote>
+<p>Check 87 had the same shape. It computed the expected value with <code>verdict</code> and compared it with the server response. If the rule is wrong, the expected value is wrong in the same way, so this check cannot fail. Part of check 165 had the same shape too.</p>
+<p>The cross-check session did not count the weak comparisons as defects, because other checks covered the same rules with fixed expectations. The orchestrating agent fixed these three checks anyway and wrote this reason in the work log:</p>
+<blockquote><p>If the expected value is computed with the same rule function as the server, it passes together with the rule even when the rule is wrong.</p></blockquote>
+
+<h2>Fixed values counted separately from the seed</h2>
+<p>The session assigned to the screens edited <code>verify.mjs</code>. Expected values no longer use the rule functions. They are values counted separately from the seed JSON. Three places that picked the test target claim with a rule function now use a fixed ID.</p>
+<pre><code class="language-diff" data-file="verify.mjs">-const rxExpected = rxClaims.map((c) =&gt; verdict(c, documents.find((d) =&gt; d.no === c.docNo), TODAY, documents).reason ?? 'pass').sort().join(',');
+-const rxBlocked = rxClaims.find((c) =&gt; verdict(c, documents.find((d) =&gt; d.no === c.docNo), TODAY, documents).reason === 'expired');
++// 기대 판정: 규칙 함수 없이 시드 JSON을 직접 센 값(scratchpad/screen2/count_seed.py, 기준일 2026-11-25)
++// 시험 대상 문구는 고정 번호: 규칙 함수로 고르면 그 함수가 틀릴 때 대상이 없어져 검증이 멈춤.
++const rxBlocked = rxClaims.find((c) =&gt; c.no === '30026');</code></pre>
+<p>The comments say: the expected verdicts are counted directly from the seed JSON without the rule function, and the test target is a fixed ID because picking it with the rule function makes the target disappear when that function is wrong, which stops the check.</p>
+<p>The expected value for check 87 is now a literal string with the IDs and verdicts of 11 claims. It goes on like <code>30014 pass, 30026 expired, 30039 unapproved, 30042 outdated</code>.</p>
+
+<h2>Testing again with deliberately broken copies</h2>
+<p>The fixed check was tested as well. First, the cross-check session counted the fixed values again by itself. It did not reuse the earlier counting script. It copied the business rules from the header comment of the code and counted with those. All three checks matched the fixed values.</p>
+<p>Next, it made copies with a deliberately wrong verdict rule and ran <code>verify.mjs</code> against them.</p>
+<table>
+<thead><tr><th>Copy</th><th>Rule changed</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>m3</td><td>Expiring-soon boundary cut by 10 days</td><td>Exit code 1. 64 and 65 fail</td></tr>
+<tr><td>m4b</td><td>Outdated branch removed for prescription documents only</td><td>Exit code 1. 4 checks fail, including 87</td></tr>
+<tr><td>m5</td><td>One counterpart dropped from the conflict preview</td><td>Exit code 1. 165 fails</td></tr>
+<tr><td>m4</td><td>Outdated branch removed entirely</td><td>Exit code 1. Stops with a TypeError at line 166, no result table</td></tr>
+</tbody>
+</table>
+<p>m4 did not pass silently. But with no result table, there was no way to tell which check was wrong. The cross-check session logged this as defect 1. The fix: when an exception occurs mid-run, the script prints the results collected so far and adds one "run aborted" line as a failure. Run again, m4 printed "Total: 48 of 50 passed, 2 failed." and exited with code 1.</p>
+<p>On the correct code, all 168 checks passed. This fix was committed at 13:00.</p>
+<leo-callout type="tip" title="Where expected values come from"><p>Expected values are fixed values obtained by a different path than the code under test. A revised check must fail on a copy with a deliberately wrong rule.</p></leo-callout>
+
+<h2>Giving the runbook to a session that has never seen the app</h2>
+<p>The runbook lists, for each role, where to click and the exact text the screen should show. Earlier that same night, a session that had never seen this app was assigned to check the runbook. It read only <code>runbook.md</code> and followed it on a fresh data store. It did not open the code.</p>
+<p>For each step it wrote the runbook text next to the text it saw on screen and judged it as same, different, or could not do. Run 1: 5 different, 8 could not do, 10 blocked spots.</p>
+<ul>
+<li><strong>Different</strong>: the runbook gave the search box hint as "name, brand", but the screen showed "Search: name, brand".</li>
+<li><strong>Could not do</strong>: two sections used the same product. After the first section, the starting state the second section needed was gone. With one data store, there was no way to do them all in order.</li>
+<li><strong>Blocked</strong>: the yearly expiry path said to check it on a server started with a changed reference date, but there was no command for changing the date. One step said only "check the branch", and only the next section revealed that a button should have been pressed.</li>
+</ul>
+
+<h2>Top to bottom in one pass</h2>
+<p>The session assigned to documents rewrote the runbook. It split products by step and noted when each exception should be done. It added the missing section for the lab's evidence owner and the command for changing the reference date. Section 3 of the rewritten runbook starts with this line:</p>
+<blockquote><p>Go in order from 3-1 to the end of section 4, top to bottom, in one data store (the new folder from 1.4). Later steps use the state left by earlier ones, so do not change the order.</p></blockquote>
+<p>Run 2 also used a fresh data store. Mismatches were 0, and all five roles were marked "done". Of the 23 items from run 1, 18 were resolved.</p>
+<p>Of the remaining five, four were exceptions that cannot be produced from the screen. Their rejection text exists only in the processing code, so they are checked only by the automated check. The last one was a spot where the runbook did not say where to read the ID of a handled request. Run 2 also found 2 new blocked spots. The rewritten runbook was committed at 01:00.</p>
+<leo-steps>
+  <leo-step title="Run 1"><p>Followed the runbook alone. 5 different, 8 could not do, 10 blocked.</p></leo-step>
+  <leo-step title="Rewrite"><p>One data store, top to bottom. Products split by step, reference date command added.</p></leo-step>
+  <leo-step title="Run 2"><p>Followed again on a fresh data store. 0 different, all five roles done, 18 of the previous 23 resolved.</p></leo-step>
+</leo-steps>
+
+<h2>What the two have in common</h2>
+<p>Both cases tested the means of verification itself. The automated check was passing and the runbook was written. That alone did not show whether either one catches what is wrong.</p>
+<leo-compare>
+  <leo-side label="Automated check"><p>If expected values are computed with the same rule function as the code under test, a wrong rule passes too. Keep expected values fixed, and confirm the check fails on a copy with a broken rule.</p></leo-side>
+  <leo-side label="Runbook"><p>Give only the document to a session that has never seen the app and have it follow along. Count mismatches and undoable steps, rewrite, then have it follow again on a fresh data store.</p></leo-side>
+</leo-compare>
+<p>When I build a means of verification, I also check once that it catches what is wrong.</p>
+</body>
+</html>

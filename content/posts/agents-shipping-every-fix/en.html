@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-sans);letter-spacing:var(--ls-body);color:var(--color-fg);max-width:var(--container-wrap);box-sizing:border-box;margin:0 auto;padding:0 24px 80px}
+h2{font:var(--fw-tile) var(--fs-tile)/var(--lh-tile) var(--font-heading, var(--font-sans));letter-spacing:var(--ls-tile);margin:2.4em 0 .8em}
+p,ul,ol{margin:0 0 1em}
+strong{font-weight:var(--fw-section)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--color-fog);padding:0 4px}
+blockquote{margin:1.5em 0;padding-left:var(--space-cluster);border-left:2px solid var(--color-line);color:var(--color-secondary)}
+blockquote p{margin:0}
+</style>
+</head>
+<body>
+<p>It was a practice project: a month-end closing ERP for a furniture manufacturer and retailer. I handed the work to an orchestrator agent (an agent that splits work across sub-agent sessions), and at 14:15 I set the shipping scope like this:</p>
+<blockquote><p>Commits and deploys are part of this job.</p></blockquote>
+<p>The agent could commit and deploy, but not push. Nothing in that permission said until when.</p>
+<leo-metrics>
+  <leo-metric value="46" label="Commit commands"></leo-metric>
+  <leo-metric value="31" label="Deploy commands"></leo-metric>
+  <leo-metric value="7–16" unit="min" label="From one wording request to the deployed build"></leo-metric>
+  <leo-metric value="304" label="Messages one orchestrator session received"></leo-metric>
+</leo-metrics>
+
+<h2>One line of feedback, one commit, one deploy</h2>
+<p>The v1 checkout report came in at 16:55. After that I looked at the deployed build and pointed out table titles, alert sentences, and button styles. The agent turned each line of feedback into its own work unit and committed and redeployed for each unit. Those units ran from U17 to U50.</p>
+<leo-timeline>
+  <leo-milestone date="17:29" title="Alert cut to one sentence"><p>Commit, redeploy</p></leo-milestone>
+  <leo-milestone date="17:32" title="Table title changed"><p>Commit, redeploy</p></leo-milestone>
+  <leo-milestone date="17:37" title="Three button and link styles"><p>Commit, redeploy</p></leo-milestone>
+  <leo-milestone date="17:41" title="Table title changed again"><p>Commit, redeploy</p></leo-milestone>
+  <leo-milestone date="17:44" title="Numbers removed from titles and alerts"><p>Commit, redeploy</p></leo-milestone>
+</leo-timeline>
+<p>Between 17:29 and 17:44, fifteen minutes, there were five deploys. One wording request took 7 to 16 minutes to show up in the deployed build. Even after I moved to a local address at 20:18, the deployed build was checked six more times.</p>
+<p>Nothing stopped it either. The hook that runs before each command reacted only to <code>git commit</code> and <code>git push</code>. The deploy command, <code>wrangler deploy</code>, was out of its scope. The hook asked about commit commands 45 times, and all 45 ran.</p>
+
+<h2>304 messages to one orchestrator session</h2>
+<p>That day, a single orchestrator session received 304 messages: 214 from sub-agents, 18 notifications, and 72 from me. Its context overflowed three times.</p>
+<p>The same session also answered the sub-sessions' permission requests. It responded 273 times and denied 8.</p>
+<table>
+<thead><tr><th>Denied request</th><th>Count</th></tr></thead>
+<tbody>
+<tr><td>Deletion</td><td>4</td></tr>
+<tr><td>Wide search</td><td>2</td></tr>
+<tr><td>Write to <code>/tmp</code></td><td>1</td></tr>
+<tr><td>Work already finished</td><td>1</td></tr>
+</tbody>
+</table>
+
+<h2>The permission had no end point</h2>
+<p>The 14:15 permission had a scope: commit and deploy, but do not push. It had no end point. So the same permission carried over to the fixes after v1 was handed off, and shipping repeated with every fix request.</p>
+
+<h2>Where it worked, three things were in place</h2>
+<p>Even on that day, one area drew no error reports at all: the month-end calculated values.</p>
+<table>
+<thead><tr><th>Area</th><th>Reference prepared first</th><th>Check by someone other than the maker</th><th>Script</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Calculated values</td><td>Expected-value table, source code</td><td>Independent recalculation by another session (Codex)</td><td><code>verify.mjs</code></td><td>0 error reports from me</td></tr>
+<tr><td>Screen wording and elements</td><td>None</td><td>None</td><td>None</td><td>61 messages from me about the screens</td></tr>
+<tr><td>Shipping</td><td>No end point on the permission</td><td>None</td><td>Hook asked about commits only</td><td>46 commit commands, 31 deploy commands</td></tr>
+</tbody>
+</table>
+<p>For the calculated values, the orchestrator wrote a separate script that checked results using only the seed data and API responses. That script caught a penalty payment missing from customer balances before it was deployed.</p>
+<p>Wording had nothing to check against. The instruction to use the accounting terms the finance team uses was passed along only as a sentence. When I checked at 17:02, four of the seven menu words did not appear on a single line of the customer's source documents.</p>
+
+<h2>The rule sentences were already there</h2>
+<p>After a retrospective on November 17, I had added two lines to my agent instructions: look at the user's work first, and ship only when told to. Both lines were in the instructions, and the same pattern still happened that day.</p>
+<p>So I did not just add more sentences. I moved the three things that worked for calculated values (a reference prepared first, a check by someone other than the maker, and a script) to the areas that had none.</p>
+
+<h2>What I changed</h2>
+<leo-steps>
+  <leo-step title="Get an end point with the permission"><p>When shipping is granted as a bundle, the agent records the scope and the end point together. If there is no end point, it asks right then. Shipping after the end point happens only when I ask again.</p></leo-step>
+  <leo-step title="Fix only until it shows locally"><p>When requests keep coming for a checked-out result, the agent first tells me the local address to look at. Fixes go only as far as what shows at that address.</p></leo-step>
+  <leo-step title="One line on the shipping queue"><p>No new work unit per request. The agent adds one line to the shipping queue: request time, request text, files changed, and the time it showed locally.</p></leo-step>
+  <leo-step title="Ship once, when asked"><p>Commits, deploys, doc updates, and logging happen once, when I ask to ship. Requests that change features or data are taken out of this bundle and get a new check-in.</p></leo-step>
+</leo-steps>
+<p>For the other areas, I added three things instead of rule sentences.</p>
+<ul>
+<li><strong>Reference</strong>: Before the screens, a word list records the customer source line for each word the screens will use. Words not in the source are my call.</li>
+<li><strong>Another seat</strong>: A session other than the one that built it checks how wording and elements are used, before the first result reaches me.</li>
+<li><strong>Hook</strong>: <code>wrangler deploy</code> is added to the shipping commands. The hook also catches deletion, writes outside the folder, reverts, and wide searches by name, and either asks or blocks.</li>
+</ul>
+<leo-callout type="note" title="What to measure in the next project"><p>The completion bar is five or fewer messages from me per screen after the v1 checkout. This time it was 69 messages for seven screens. If a wording request takes seven minutes or more to show on the local screen, or the context overflows three or more times, I count it as a failure.</p></leo-callout>
+
+<leo-compare>
+  <leo-side label="That day"><p>Shipping permission with no end point. A unit, a commit, and a deploy for every line of feedback. The hook asked about commits only.</p></leo-side>
+  <leo-side label="After the change"><p>The permission comes with an end point. Requests are fixed up to the local build and added as one line on the shipping queue. Shipping happens once, when asked. The hook also asks about deploy commands.</p></leo-side>
+</leo-compare>
+<p>When I hand shipping to an agent now, I write down the end point along with the scope.</p>
+</body>
+</html>

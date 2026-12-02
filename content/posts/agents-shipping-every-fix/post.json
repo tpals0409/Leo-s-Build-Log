@@ -1,0 +1,19 @@
+{
+  "category": "ai-agent",
+  "tags": [
+    "ai-agent",
+    "orchestration",
+    "deployment",
+    "hook"
+  ],
+  "publishedAt": "2026-11-24T23:00:00+09:00",
+  "thumbnail": "thumbnail.webp",
+  "ko": {
+    "title": "고칠 때마다 배포까지 한 에이전트",
+    "summary": "\"커밋과 배포는 이번 작업에 포함\"이라고 허락했더니 에이전트가 고침 지시마다 커밋과 배포를 되풀이했습니다. 커밋 명령 46회, 배포 명령 31회. 허락에 끝나는 때를 넣고 반영을 한 번으로 모은 기록입니다."
+  },
+  "en": {
+    "title": "The Agent That Shipped Every Fix",
+    "summary": "I told an agent that commits and deploys were part of the job, and it committed and deployed after every fix I asked for: 46 commit commands, 31 deploy commands. This is how I added an end point to the permission and gathered shipping into one step."
+  }
+}

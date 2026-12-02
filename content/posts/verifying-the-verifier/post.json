@@ -1,0 +1,19 @@
+{
+  "category": "engineering",
+  "tags": [
+    "verification",
+    "testing",
+    "runbook",
+    "ai-agent"
+  ],
+  "publishedAt": "2026-11-27T09:00:00+09:00",
+  "thumbnail": "thumbnail.webp",
+  "ko": {
+    "title": "검증을 검증하기: 고정 기대값과 처음 보는 세션",
+    "summary": "자동 검증의 기대값을 검사 대상과 같은 규칙 함수로 계산하면 규칙이 틀려도 함께 통과합니다. 기대값을 고정 값으로 바꾸고 운영 설명서는 처음 보는 세션에게 따라 하게 했습니다. 설명서는 1회차 다름 5, 못 함 8에서 다시 짠 뒤 다름 0이 됐습니다."
+  },
+  "en": {
+    "title": "Verifying the Verifier: Fixed Expectations and a Fresh Session",
+    "summary": "If an automated check computes its expected values with the same rule function it is testing, a wrong rule passes too. I replaced those expectations with fixed values, and had a session that had never seen the app follow the runbook. The runbook went from 5 mismatches and 8 undoable steps to 0 mismatches after a rewrite."
+  }
+}

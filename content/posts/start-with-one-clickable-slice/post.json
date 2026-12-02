@@ -1,0 +1,19 @@
+{
+  "category": "retrospective",
+  "tags": [
+    "first-slice",
+    "scope",
+    "ai-agent",
+    "orchestration"
+  ],
+  "publishedAt": "2026-12-02T09:00:00+09:00",
+  "thumbnail": "thumbnail.webp",
+  "ko": {
+    "title": "모듈 다섯 개를 한 번에 맡기지 않고 첫 조각부터 띄우기",
+    "summary": "과제가 요구한 모듈 다섯 개를 AI 에이전트 일곱에게 한꺼번에 나눴더니, 제가 처음 눌러 볼 화면을 찾은 것은 3시간 15분 뒤였습니다. 흐름 하나부터 띄우고 눌러 본 뒤 넓히는 순서로 바꾼 기록입니다."
+  },
+  "en": {
+    "title": "Ship One Clickable Slice Before Handing Out Five Modules",
+    "summary": "I split five required modules across seven AI agents at once, and I first went looking for a screen to click 3 hours 15 minutes later. This is how I switched to shipping one flow first and widening scope only after clicking through it."
+  }
+}

@@ -19,7 +19,7 @@ export type PostCard = {
   title: string;
   summary: string;
 };
-export type Post = PostCard & { html: string };
+export type Post = PostCard & { html: string; plain_text: string; updated_at: Date };
 
 const g = globalThis as unknown as { sql?: postgres.Sql; ready?: Promise<unknown> };
 export const sql = (g.sql ??= postgres(process.env.DATABASE_URL!, { onnotice: () => {} })); // schema.sql의 'already exists' 알림 끔
@@ -68,7 +68,7 @@ export async function countPosts(locale: Locale, f: Filter = {}) {
 export async function getPost(slug: string, locale: Locale) {
   await ready();
   const [post] = await sql<Post[]>`
-    select ${cardCols}, t.html from ${fromLocale(locale)} where p.slug = ${slug} and p.published`;
+    select ${cardCols}, t.html, t.plain_text, p.updated_at from ${fromLocale(locale)} where p.slug = ${slug} and p.published`;
   return post;
 }
 

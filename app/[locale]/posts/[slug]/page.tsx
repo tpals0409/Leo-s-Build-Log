@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PostBody from '@/components/PostBody';
+import PostJsonLd from '@/components/PostJsonLd';
 import PostToc from '@/components/PostToc';
 import Container from '@/components/ui/Container';
 import Eyebrow from '@/components/ui/Eyebrow';
@@ -57,6 +58,7 @@ export default async function PostPage({ params }: Props) {
           )}
         </header>
       </Container>
+      <PostJsonLd post={post} locale={locale} />
       <PostBody html={post.html} locale={locale} />
       <PostToc label={t.toc} />
       {(prev || next) && (

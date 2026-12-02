@@ -18,7 +18,7 @@ export const DICT = {
       rateLimited: '질문이 너무 많아요. 잠시 뒤에 다시 물어봐 주세요.', unavailable: '지금은 답할 수 없어요. 준비 중이에요.', failed: '답을 받지 못했어요. 다시 시도해 주세요.',
     },
     search: { placeholder: '블로그 검색', title: (q: string) => `‘${q}’ 검색 결과`, empty: '결과가 없습니다.' },
-    home: { featured: 'Featured', slide: (n: number) => `대표 글 ${n}`, prev: '이전 대표 글', next: '다음 대표 글', latest: '최신 글', projects: '프로젝트', all: '모두 보기', empty: '아직 글이 없습니다.' },
+    home: { featured: 'Featured', slide: (n: number) => `대표 글 ${n}`, prev: '이전 대표 글', next: '다음 대표 글', latest: '전체 글', projects: '프로젝트', all: '모두 보기', empty: '아직 글이 없습니다.' },
     posts: { title: '글', all: '전체', empty: '글이 없습니다.', prev: '이전 글', next: '다음 글', first: '가장 처음 글이에요', latest: '가장 최신 글이에요', nav: '이전 글과 다음 글', toc: '목차', view: '보기 방식', grid: '그리드로 보기', list: '목록으로 보기', pages: '페이지', prevPage: '이전 페이지', nextPage: '다음 페이지', page: (n: number) => `${n}페이지` },
     projects: { title: '프로젝트', posts: '관련 글', noPosts: '아직 관련 글이 없습니다.', overview: '개요', problem: '풀고 싶었던 문제', answers: '해결 방법', mine: '담당 업무', fixes: '개선 기록', screens: '화면', architecture: '아키텍처', scenario: '사용자 시나리오', tech: '기술 사용 이유', techName: '기술', techProblem: '문제', techRole: '역할', zoom: (l: string) => `${l} 크게 보기`, close: '닫기', prevScreen: '이전 화면', nextScreen: '다음 화면' },
     about: {
@@ -55,7 +55,7 @@ export const DICT = {
       rateLimited: 'Too many questions. Please try again in a moment.', unavailable: "I can't answer yet. This is still being set up.", failed: "Couldn't get an answer. Please try again.",
     },
     search: { placeholder: 'Search', title: (q: string) => `Results for “${q}”`, empty: 'No results.' },
-    home: { featured: 'Featured', slide: (n: number) => `Featured post ${n}`, prev: 'Previous featured post', next: 'Next featured post', latest: 'Latest posts', projects: 'Projects', all: 'View all', empty: 'No posts yet.' },
+    home: { featured: 'Featured', slide: (n: number) => `Featured post ${n}`, prev: 'Previous featured post', next: 'Next featured post', latest: 'All posts', projects: 'Projects', all: 'View all', empty: 'No posts yet.' },
     posts: { title: 'Posts', all: 'All', empty: 'No posts.', prev: 'Previous post', next: 'Next post', first: 'This is the first post', latest: 'This is the latest post', nav: 'Previous and next posts', toc: 'Table of contents', view: 'View', grid: 'Grid view', list: 'List view', pages: 'Pages', prevPage: 'Previous page', nextPage: 'Next page', page: (n: number) => `Page ${n}` },
     projects: { title: 'Projects', posts: 'Related posts', noPosts: 'No related posts yet.', overview: 'Overview', problem: 'The problem', answers: 'The approach', mine: 'My work', fixes: 'Improvements', screens: 'Screens', architecture: 'Architecture', scenario: 'User scenario', tech: 'Why these tools', techName: 'Tool', techProblem: 'Problem', techRole: 'Role', zoom: (l: string) => `View ${l} larger`, close: 'Close', prevScreen: 'Previous screen', nextScreen: 'Next screen' },
     about: {

@@ -16,7 +16,9 @@ Next.js 16 (App Router) + PostgreSQL + Tailwind v4, Podman으로 자체 호스�
   - 페이지마다 서로를 가리키는 hreflang을 넣는다.
 - **상단 메뉴:** 글 / 프로젝트 / 소개 (EN: Posts / Projects / About) + 검색 + KO/EN 전환. 메뉴는 콘텐츠 종류로 나누고, 글 주제로 나누지 않는다.
 - **글 분류:** 카테고리 3개 — AI 에이전트 / 엔지니어링 / 회고 (EN: AI Agents / Engineering / Retrospective). 세부 주제는 태그.
-- **홈:** 대표 글 슬라이드(`post.json`의 `featured: true` 글 중 최신 5편, 5초마다 자동 전환 — 2026-10-02) → 최신 글 3개(3열, 대표 글 제외) → 프로젝트 카드 4개(4열).
+- **홈:** 대표 글 슬라이드(`post.json`의 `featured: true` 글 중 최신 5편, 5초마다 자동 전환 — 2026-10-02. 왼쪽 제목·요약, 오른쪽 썸네일 — 2026-12-02) → 전체 글(분류 탭 + 최신 10편 목록 `PostFeed`, 대표 글 제외) → 프로젝트 카드 4개(4열).
+  글 목록은 토스 기술 블로그 배치(사용자 지정 2026-12-02): 분류·프로젝트 칩 / 제목 / 요약 2줄 / 날짜, 오른쪽 작은 썸네일. `/posts`도 기본 보기가 이 목록(그리드는 `?view=grid`).
+- **썸네일** (사용자 지정 2026-12-02): 캐릭터 없는 등각 3D 사물 그림, 블로그 팔레트만, 주황은 한 군데. 1536×1024 WebP(`content/posts/<slug>/thumbnail.webp`).
   대표 글은 카테고리로 자동 선택하지 않고 직접 고른다(지금은 회고 중심).
 - **프로젝트:** AlgoSu, FINCH, Janus, PinLog. 프로젝트별 페이지에 소개와 관련 글 목록. 글은 프로젝트에 연결될 수 있다.
   `lib/projects.ts`에 `detail`이 있으면 케이스 스터디(화면 → 개요(기간·팀·역할) → 풀고 싶었던 문제 → 해결 방법 → 아키텍처 → 사용자 시나리오 → 담당 업무 → 기술 사용 이유(맡은 부분만) → 개선 기록, 문장은 명사형 어미. 아키텍처·시나리오 그림(`FlowDiagram`, 데이터 `lib/diagrams.ts`, 강조 노드는 프로젝트 배너 색 `accent`)과 기술 표는 포트폴리오(포폴 자료) 원본과 같게)를 그린다(2026-10-04, 네 프로젝트 모두).
@@ -68,7 +70,7 @@ DESIGN.md보다 우선하는 사용자 지정은 넷뿐: **레오 팔레트**(�
 - **글자는 6개 역할만.** 대문자·자간 벌린 작은 라벨(eyebrow) 쓰지 않는다.
 - **호버·누름은 정해진 상호작용 유틸리티만 쓴다** (`app/globals.css`). DESIGN.md엔 호버·움직임이 없어서 사용자 지정(2026-10-01)으로 둔 것:
   `press`(버튼·탭: 호버 살짝 확대, 누르면 살짝 축소) · `press-card`(카드: 누를 때만) · `thumb-zoom`(카드 썸네일: 카드에 올리면 확대, 카드에 `group`) · `link-hover`(텍스트 링크 → 링크색) ·
-  `arrow`(`ui/Arrow`의 →, 부모에 `group`) · `arrow-back`(←, 왼쪽으로. 이전 글) · `hover-veil`(사진 위 버튼에 올리면 나타나는 흰 막. 대표 글 슬라이드 좌우 화살표) · `primary-hover`(채운 버튼 색, 팔레트 Brand → Deep Orange). `ui/Button`은 이미 `press`를 쓴다.
+  `arrow`(`ui/Arrow`의 →, 부모에 `group`) · `arrow-back`(←, 왼쪽으로. 이전 글) · `primary-hover`(채운 버튼 색, 팔레트 Brand → Deep Orange). `ui/Button`은 이미 `press`를 쓴다.
   새로 누를 수 있는 것을 만들면 이 중 하나를 붙인다. 글 본문(Shadow DOM) 안은 `lib/leo/style.ts`에 같은 값으로 있다(본문 링크·코드 복사 버튼).
 - **등장 움직임도 정해진 셋만** (사용자 지정, 2026-10-01): `reveal`(카드 — `ui/Reveal`로 감싸면 화면 아래쪽 것만 스크롤 시 떠오름) ·
   `page-enter`(페이지 이동 시, `app/[locale]/template.tsx`) · `read-progress`(글 상단 읽기 진행 막대). 들어오는 것만, 나가는 효과 없음.
@@ -129,7 +131,7 @@ DESIGN.md보다 우선하는 사용자 지정은 넷뿐: **레오 팔레트**(�
 있는 것부터 쓴다. 새로 만들기 전에 `components/ui`, `components`를 확인.
 - `ui/Button`, `ui/ButtonLink` — `variant: primary|outline`, `size: lg(44px)|sm(36px)` · `ui/Arrow`(호버 시 움직이는 →)
 - `ui/Container` `ui/Eyebrow` `ui/SectionHeader` `ui/Section`(왼쪽 제목 + 오른쪽 내용 칸, 소개·프로젝트) `ui/Thumb` `ui/Reveal`(스크롤 등장)
-- `Header` `LocaleSwitch` `FeaturedHero` `PostCard(size: md|sm)` `PostGrid(cols: 3|4)` `ProjectCard` `ProjectGrid` `PostBody` `PostEnhancer`(차트 값 툴팁·코드 복사·데모 높이)
+- `Header` `LocaleSwitch` `FeaturedHero` `PostCard(size: md|sm)` `PostGrid(cols: 3|4)` `PostFeed`(토스식 글 목록) `ProjectCard` `ProjectGrid` `PostBody` `PostEnhancer`(차트 값 툴팁·코드 복사·데모 높이)
 - 도메인 컴포넌트는 `locale` prop을 받아 링크(`/${locale}/…`)와 문구를 만든다.
 
 variant/size는 객체 맵(`const VARIANT = {...}`)으로 정의한다 (Button, PostCard 참고). 클래스 조합 라이브러리 추가 금지.

@@ -8,8 +8,8 @@ import Thumb from './ui/Thumb';
 const INTERVAL = 5000; // 사용자 지정 (2026-10-02)
 const SWIPE = 40; // 이만큼(px) 가로로 끌면 다음/이전 글
 
-// 대표 글(featured) 슬라이드: 영역 전체가 링크. 썸네일을 가득 채우고 흰 그라데이션 위에 제목 — 넓은 화면은 왼쪽, 좁은 화면은 아래(세로 3:4, 제목만 t-tile).
-// 이미지 위 글자는 전부 fg (AGENTS.md '이미지 위 글자'). 슬라이드를 한 칸에 겹쳐 쌓는다 → 넘어갈 때 화면이 흔들리지 않음.
+// 대표 글(featured) 슬라이드: 영역 전체가 링크. 토스 기술 블로그 배치(사용자 지정 2026-12-02) — 넓은 화면은 왼쪽 제목·요약, 오른쪽 썸네일, 좁은 화면은 썸네일 아래 제목.
+// 슬라이드를 한 칸에 겹쳐 쌓는다 → 넘어갈 때 화면이 흔들리지 않음.
 // 마우스·키보드 포커스가 있으면 멈추고, 점·화살표를 누르거나 가로로 끌면(스와이프·드래그) 자동 넘김을 끈다. 움직임 줄이기 설정이면 자동으로 넘기지 않는다.
 export default function FeaturedHero({ posts, locale }: { posts: P[]; locale: Locale }) {
   const [i, setI] = useState(0);
@@ -55,41 +55,22 @@ export default function FeaturedHero({ posts, locale }: { posts: P[]; locale: Lo
         {posts.map((post, n) => (
           // fade는 바깥 div, press-card는 링크 — 한 요소에 transition 유틸리티가 둘이면 하나가 덮인다
           <div key={post.slug} inert={n !== i} data-on={n === i ? '' : undefined} className="slide-fade col-start-1 row-start-1">
-            <Link href={`/${locale}/posts/${post.slug}`} className="group press-card relative block">
-              <div className="overflow-hidden rounded-panel">
-                <Thumb src={loaded.has(n) ? post.thumbnail : null} eager={n === 0} sizes="(min-width: 1120px) 1120px, 100vw" className="thumb-zoom aspect-3/4 lg:aspect-[12/5]" />
+            <Link href={`/${locale}/posts/${post.slug}`} className="group press-card grid items-center gap-5 lg:grid-cols-2 lg:gap-12">
+              <div className="overflow-hidden rounded-panel lg:order-2">
+                <Thumb src={loaded.has(n) ? post.thumbnail : null} eager={n === 0} sizes="(min-width: 1120px) 540px, 100vw" className="thumb-zoom aspect-3/2" />
               </div>
-              <div className="absolute inset-0 flex items-end rounded-panel bg-linear-to-t from-surface/90 via-surface/70 via-35% to-transparent to-60% p-6 lg:items-center lg:bg-linear-to-r lg:via-40% lg:to-75% lg:p-0 lg:pl-20">
-                <div className="lg:w-2/5">
-                  <h2 className="t-tile lg:mb-4 lg:t-section">{post.title}</h2>
-                  {post.summary && <p className="hidden t-body text-fg lg:block">{post.summary}</p>}
-                </div>
+              <div className="lg:order-1">
+                <h2 className="t-tile lg:mb-4 lg:t-section">{post.title}</h2>
+                {post.summary && <p className="hidden t-body text-muted lg:block">{post.summary}</p>}
               </div>
             </Link>
           </div>
         ))}
-        {/* 넓은 화면만 좌우 화살표 (좁은 화면은 스와이프). 원으로 감싸지 않은 꺾쇠만, 누르는 영역은 슬라이드 위에서 아래까지(사용자 지정 2026-10-02).
-            올리면 꺾쇠가 가리키는 쪽으로 움직인다(arrow/arrow-back). 누르면 자동 넘김을 끈다 */}
-        {posts.length > 1 &&
-          ([[-1, t.prev, 'left-0', 'M15 6l-6 6 6 6'], [1, t.next, 'right-0', 'M9 6l6 6-6 6']] as const).map(([d, label, side, path]) => (
-            <button
-              key={d}
-              type="button"
-              aria-label={label}
-              onClick={() => go(i + d)}
-              className={`group absolute inset-y-0 z-10 hidden w-20 items-center justify-center text-fg lg:flex ${side}`}
-            >
-              {/* 사진이 어두우면 꺾쇠가 묻혀서, 올렸을 때 바깥쪽 끝에서 옅어지는 흰 막을 깐다 (AGENTS.md '이미지 위 글자').
-                  버튼(80px)보다 넓게(192px), 끝 70% → 가운데쯤 25% → 0으로 길게 옅어져 띠 경계가 보이지 않게 */}
-              <span aria-hidden className={`hover-veil pointer-events-none absolute inset-y-0 w-48 from-surface/70 via-surface/25 via-45% to-transparent ${d < 0 ? 'left-0 rounded-l-panel bg-linear-to-r' : 'right-0 rounded-r-panel bg-linear-to-l'}`} />
-              <svg aria-hidden viewBox="0 0 24 24" className={`relative size-7 ${d < 0 ? 'arrow-back' : 'arrow'}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d={path} />
-              </svg>
-            </button>
-          ))}
       </div>
+      {/* 좌우 꺾쇠(넓은 화면만, 원으로 감싸지 않음 — 사용자 지정 2026-10-02)와 점. 누르면 자동 넘김을 끈다 */}
       {posts.length > 1 && (
-        <div className="mt-3 flex justify-center">
+        <div className="mt-6 flex items-center justify-center lg:justify-start">
+          <ArrowButton dir={-1} label={t.prev} onClick={() => go(i - 1)} />
           {posts.map((post, n) => (
             <button
               key={post.slug}
@@ -102,8 +83,19 @@ export default function FeaturedHero({ posts, locale }: { posts: P[]; locale: Lo
               <span className={`block size-2 rounded-pill ${n === i ? 'bg-primary' : 'bg-line'}`} />
             </button>
           ))}
+          <ArrowButton dir={1} label={t.next} onClick={() => go(i + 1)} />
         </div>
       )}
     </section>
+  );
+}
+
+function ArrowButton({ dir, label, onClick }: { dir: -1 | 1; label: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className="group hidden size-11 items-center justify-center text-fg lg:flex">
+      <svg aria-hidden viewBox="0 0 24 24" className={`size-6 ${dir < 0 ? 'arrow-back' : 'arrow'}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d={dir < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'} />
+      </svg>
+    </button>
   );
 }

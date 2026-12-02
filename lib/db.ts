@@ -29,7 +29,7 @@ const ready = () => (g.ready ??= sql.unsafe(readFileSync(path.join(process.cwd()
 const cardCols = sql`p.id, p.slug, p.category, p.project, p.tags, p.thumbnail, p.featured, p.published, p.created_at, t.title, t.summary`;
 const fromLocale = (locale: Locale) => sql`posts p join post_translations t on t.post_id = p.id and t.locale = ${locale}`;
 
-export async function getHome(locale: Locale) {
+export async function getHome(locale: Locale, category = '') {
   await ready();
   // 대표 글은 최신 5편까지 슬라이드 — 더 오래된 featured는 최신 글 목록으로 돌아간다
   const featured = await sql<PostCard[]>`
@@ -37,7 +37,8 @@ export async function getHome(locale: Locale) {
     order by p.created_at desc limit 5`;
   const latest = await sql<PostCard[]>`
     select ${cardCols} from ${fromLocale(locale)} where p.published and not (p.id = any(${featured.map((p) => p.id)}::int[]))
-    order by p.created_at desc limit 3`;
+      and (${category} = '' or p.category = ${category})
+    order by p.created_at desc limit 10`;
   return { featured, latest };
 }
 

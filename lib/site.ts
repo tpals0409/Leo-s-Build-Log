@@ -57,6 +57,14 @@ export const PROFILE = {
   // 회사명은 소개 페이지 활동에만 (교육 회고 글은 익명 유지)
   activities: [
     {
+      date: '2026.11 –',
+      title: { ko: 'FDE(Forward Deployed Engineer) - AX 전문 기업', en: 'Forward Deployed Engineer - AX consultancy' },
+      body: {
+        ko: '실제 기업 사례로 업무를 분석하고 AI 에이전트와 함께 ERP·업무 도구를 만드는 실습',
+        en: 'Analyzing real business cases and building ERP and work tools with AI agents in hands-on practice',
+      },
+    },
+    {
       date: '2026.09',
       title: { ko: '신입 개발자 대상 AX 교육 보조강사 - 현대오토에버', en: 'Assistant instructor, AX training for new developers - Hyundai AutoEver' },
       body: {
@@ -74,7 +82,7 @@ export const PROFILE = {
     },
   ],
   education: [
-    { date: '2026.01 –', name: { ko: '삼성 청년 SW·AI 아카데미 15기', en: 'Samsung Software & AI Academy for Youth, cohort 15' }, note: { ko: 'Java 트랙', en: 'Java track' } },
+    { date: '2026.01 – 11', name: { ko: '삼성 청년 SW·AI 아카데미 15기', en: 'Samsung Software & AI Academy for Youth, cohort 15' }, note: { ko: 'Java 트랙', en: 'Java track' } },
     { date: '2024.07 – 12', name: { ko: '카카오테크 부트캠프', en: 'Kakao Tech Bootcamp' }, note: { ko: '생성형 AI 과정', en: 'Generative AI course' } },
     { date: '2018.03 – 2025.02', name: { ko: '한국공학대학교 소프트웨어공학과 졸업', en: 'B.S. in Software Engineering, Tech University of Korea' } },
     { date: '2024.07', name: { ko: '빅데이터분석기사', en: 'Engineer Big Data Analysis (Korea)' } },

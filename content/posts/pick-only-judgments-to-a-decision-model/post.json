@@ -1,0 +1,19 @@
+{
+  "category": "engineering",
+  "tags": [
+    "decision-model",
+    "knowledge-base",
+    "llm",
+    "measurement"
+  ],
+  "publishedAt": "2026-11-18T09:00:00+09:00",
+  "thumbnail": "thumbnail.webp",
+  "ko": {
+    "title": "고르기만 하면 되는 판단을 decision model로 옮기기",
+    "summary": "개인 지식 저장소 도구에서 고르기만 하면 되는 판단 두 가지를 decision model로 옮기고 같은 날 쟀습니다. 노트 105쌍을 4.2초, 약 0.008달러에 견줬고 0.9~0.99에 몰리던 점수는 참과 거짓의 기준을 붙이자 0.28~0.90으로 퍼졌습니다."
+  },
+  "en": {
+    "title": "Moving Pick-Only Judgments to a Decision Model",
+    "summary": "I moved two pick-only judgments in my personal knowledge base tool to a decision model and measured them the same day. It compared 105 note pairs in 4.2 seconds for about $0.008, and scores that clustered at 0.9–0.99 spread to 0.28–0.90 once I attached criteria for true and false."
+  }
+}

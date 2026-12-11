@@ -42,7 +42,20 @@ def ship_queue(s):
     s.cyl(220, -120, 60, 46, 30, 'brand', order=21)
 
 
+def toggle(s):
+    s.shadow(60, 60, 330, 120)
+    s.box(-200, -100, 0, 440, 200, 30, 'charcoal', order=0)
+    s.cyl(-100, 0, 30, 62, 16, 'cream', order=1)
+    s.box(-100, -62, 30, 240, 124, 16, 'cream', order=2)
+    s.cyl(140, 0, 30, 62, 16, 'cream', order=3)
+    s.cyl(140, 0, 46, 48, 36, 'brand', order=4)
+    s.shadow(-330, 150, 130, 55)
+    for i in range(5):
+        s.box(-420, 60, i * 12, 130, 170, 8, 'paper' if i % 2 == 0 else 'sand', order=10 + i)
+
+
 SCENES = {
+    'pick-only-judgments-to-a-decision-model': toggle,
     'start-with-one-clickable-slice': first_slice,
     'inventory-as-movements': movements,
     'verifying-the-verifier': magnifiers,

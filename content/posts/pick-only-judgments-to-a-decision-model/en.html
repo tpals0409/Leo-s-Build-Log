@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+body{font:var(--fw-body) var(--fs-body)/var(--lh-body) var(--font-sans);letter-spacing:var(--ls-body);color:var(--color-fg);max-width:var(--container-wrap);box-sizing:border-box;margin:0 auto;padding:0 24px 80px}
+h2{font:var(--fw-tile) var(--fs-tile)/var(--lh-tile) var(--font-heading, var(--font-sans));letter-spacing:var(--ls-tile);margin:2.4em 0 .8em}
+p,ul,ol{margin:0 0 1em}
+strong{font-weight:var(--fw-section)}
+code{font-family:var(--font-mono);font-size:.9em;background:var(--color-fog);padding:0 4px}
+</style>
+</head>
+<body>
+<p>My personal knowledge base has a tool that ingests material and manages notes. I moved two of its judgments, the ones that only require picking an answer, to a decision model. One decides whether a piece of material is worth ingesting. The other decides whether two notes are related.</p>
+<p>I measured it the same day. Comparing the 105 pairs made from 15 notes took 4.2 seconds.</p>
+<leo-metrics>
+  <leo-metric value="105" unit="pairs" label="Note pairs compared" note="15 notes"></leo-metric>
+  <leo-metric value="4.2" unit="s" label="Time for 105 pairs" note="14 requests"></leo-metric>
+  <leo-metric value="0.008" unit="USD" label="Cost of 105 pairs (approx.)" note="187k input tokens"></leo-metric>
+  <leo-metric value="0.2" unit="s" label="One filtering judgment (approx.)"></leo-metric>
+</leo-metrics>
+
+<h2>Splitting writing from picking</h2>
+<p>A decision model does not generate text. It picks one of the options you define in advance and returns it with a probability. The model I used is Jev, released in early access on September 15, 2026. Its question types include true/false (noul), unordered choice (choice), and ordered levels (score).</p>
+<p>I split the tool's work in two.</p>
+<leo-compare>
+  <leo-side label="Moved to the decision model"><p>Filtering before ingest. Comparing note pairs.</p></leo-side>
+  <leo-side label="Left with the LLM"><p>Writing notes. Weekly reviews. Writing the reason to merge two notes.</p></leo-side>
+</leo-compare>
+<p>Because the output format is fixed in advance, parsing errors cannot occur by construction. The model answers all questions in a request in parallel, and adding more questions barely increases response time.</p>
+<p>In a test by Carnegie Mellon researchers cited by IEEE Spectrum, median response time was 150 ms for Jev and 1.89 s for GPT-6 Astra. I have not read the paper itself, only the article.</p>
+
+<h2>Filtering before ingest: three questions in one request</h2>
+<p>For each piece of material I send three true/false questions in one request. Does it contain knowledge? Does it contain a decision or a to-do? Is it empty? If the probabilities for knowledge and decision are both below 0.5, the material is not ingested.</p>
+<leo-chart type="hbar" title="Knowledge probability for four items">
+{"labels":["Normal item 1","Normal item 2","Empty recording 1","Empty recording 2"],"series":[{"name":"Probability it contains knowledge","values":[0.99,0.99,0.09,0.02]}]}
+</leo-chart>
+<p>All four were correct, and the values stayed almost the same across three runs. One judgment took about 0.2 seconds. It also handled meeting records mixed with Korean speech-recognition transcripts without trouble. For meeting records I sent the full summary and only the first 4,000 characters of the transcript.</p>
+<p>The sample is only four items, though.</p>
+
+<h2>Comparing note pairs: the scores clustered in one place</h2>
+<p>At first I asked for the relatedness of two notes as a three-level score. The result was unusable. Almost every related pair landed between 0.9 and 0.99, so the pairs could not be told apart.</p>
+<p>I changed the same question to true/false and attached criteria stating what counts as true and what counts as false. The values spread out to 0.28–0.90.</p>
+<leo-compare>
+  <leo-side label="Three-level score"><p>Almost every related pair at 0.9–0.99. No way to tell which pair is closer.</p></leo-side>
+  <leo-side label="True/false with criteria"><p>Spread across 0.28–0.90.</p></leo-side>
+</leo-compare>
+<p>The threshold I first guessed (relatedness 1.0) was also wrong. I set thresholds by measuring on real data.</p>
+
+<h2>Notes from the same source looked like merge candidates</h2>
+<p>I also asked whether two notes should be merged. Asked without criteria, notes that came from the same source reached a probability of 0.76. There were no duplicates among the 15 notes compared.</p>
+<p>I changed two things. I attached criteria to the question, and I removed source links from the summaries sent to the model. The probabilities for all 15 notes dropped to 0.11 or lower. I checked the other direction too. When I planted an identical note with only the title changed, it was caught as a merge candidate exactly.</p>
+<leo-callout type="tip" title="Strip before sending"><p>Shared boilerplate and links mixed into the input blur the judgment. Select only the parts the judgment needs in code first, then send.</p></leo-callout>
+<p>The official documentation lists the same weaknesses. The model reads the written words literally, and its accuracy drops on large inputs with a lot of content unrelated to the judgment.</p>
+
+<h2>Links grew on every run</h2>
+<p>I had the tool add links between notes based on the comparison. It picked the highest-probability pairs among those not yet linked. With this approach, the links grew every time the tool ran.</p>
+<p>When a structure keeps adding something based on judgments, you need to check that running it repeatedly gives the same result.</p>
+
+<h2>What I do not hand to the model</h2>
+<p>Saying this model has no hallucinations means it never answers outside the given options. Its judgments can still be wrong.</p>
+<ul>
+<li><strong>Arithmetic and comparison</strong>: the official documentation states that the model cannot do arithmetic, number comparison, or date comparison. Calculation happens in code.</li>
+<li><strong>Writing</strong>: writing notes and weekly reviews stayed with the LLM.</li>
+<li><strong>On failure</strong>: if the call fails or there is no key, the tool falls back to the previous method.</li>
+</ul>
+
+<h2>Design principles I wrote down</h2>
+<leo-steps>
+  <leo-step title="True/false with criteria over level scores"><p>A true/false probability with criteria separates cases better than score.</p></leo-step>
+  <leo-step title="Write down what is true and what is false"><p>Do not write only the question. State in the criteria what counts as true and what counts as false.</p></leo-step>
+  <leo-step title="Strip boilerplate and links"><p>Remove content that blurs the judgment before sending.</p></leo-step>
+  <leo-step title="Measure to set thresholds"><p>Set them by measuring on real data. The value I first guessed was wrong.</p></leo-step>
+  <leo-step title="A way back to the previous method"><p>If the call fails or there is no key, fall back to the previous method.</p></leo-step>
+  <leo-step title="Check repeated runs"><p>For a structure that adds something based on results, run it several times and see whether the result stays the same.</p></leo-step>
+</leo-steps>
+</body>
+</html>

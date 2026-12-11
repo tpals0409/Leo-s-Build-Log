@@ -54,12 +54,27 @@ def toggle(s):
         s.box(-420, 60, i * 12, 130, 170, 8, 'paper' if i % 2 == 0 else 'sand', order=10 + i)
 
 
+def test_sheet(s):
+    s.shadow(-80, 40, 300, 115)
+    s.box(-270, -160, 0, 320, 390, 14, 'sand', order=0)
+    s.box(-250, -140, 14, 280, 350, 6, 'paper', order=1)
+    for i in range(4):
+        s.box(-225, -105 + i * 80, 20, 150, 28, 6, 'cream', order=2 + i)
+        if i != 2:
+            s.box(-50, -105 + i * 80, 20, 54, 28, 6, 'sand', order=6 + i)
+    s.box(-50, 55, 20, 54, 28, 24, 'brand', order=12)
+    s.shadow(260, -30, 150, 62)
+    s.box(180, -150, 0, 110, 110, 150, 'charcoal', order=20)
+    s.box(180, 20, 0, 110, 110, 150, 'steel', order=21)
+
+
 SCENES = {
     'pick-only-judgments-to-a-decision-model': toggle,
     'start-with-one-clickable-slice': first_slice,
     'inventory-as-movements': movements,
     'verifying-the-verifier': magnifiers,
     'agents-shipping-every-fix': ship_queue,
+    'same-test-sheet-after-rule-changes': test_sheet,
 }
 
 if __name__ == '__main__':

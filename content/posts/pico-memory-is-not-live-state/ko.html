@@ -28,7 +28,7 @@ blockquote p{margin:0}
 <p>계약도 영원히 유효하지는 않습니다. 다만 순간마다 달라질 수 있는 health 값과 같은 종류의 정보는 아니에요. 검색 결과를 읽을 때 먼저 볼 것은 문장이 그럴듯한지가 아니었습니다. 어떤 시점의 무엇을 설명하는지였습니다.</p>
 <h2>원본·이력·조회용 데이터 분리</h2>
 <p>피코의 기억은 Pico Graph에 있었습니다. Pico Graph는 사람이 읽는 Wiki 화면이 아니었습니다. 피코가 운영 정보를 출처와 관계 중심으로 검색하는 내부 지식 저장소였습니다. 그 안의 데이터도 역할이 나뉘어 있었습니다.</p>
-<leo-pipeline><leo-stage title="불변 Raw">수집한 원본 근거</leo-stage><leo-stage title="events">추가 방식으로 남기는 정식 지식 이력</leo-stage><leo-stage title="current">이력으로부터 재생성 가능한 조회용 데이터</leo-stage></leo-pipeline>
+<leo-pipeline><leo-stage title="불변 Raw">수집한 원본 근거</leo-stage><leo-stage title="events">append-only로 남기는 정식 지식 이력</leo-stage><leo-stage title="current">이력으로부터 재생성 가능한 조회용 데이터</leo-stage></leo-pipeline>
 <p>이 그림은 각 데이터의 역할 관계를 정리한 것입니다. 실제 서버 상태가 실시간으로 자동 동기화된다는 의미는 아닙니다.</p>
 <p><code>store/events.jsonl</code>이 정식 지식 이력이고, <code>store/current.jsonl</code>은 재생성 가능한 조회용 데이터였습니다. current라는 이름을 현재 운영 상태와 혼동하면 안 됩니다. 지식 저장소의 조회 결과가 최신이어도, 그 안에 담긴 관측은 과거의 것일 수 있습니다.</p>
 <p>원본을 보존하고 조회 결과를 분리하면, 검색에서 찾은 설명의 근거로 돌아갈 수 있습니다. 하지만 출처가 있다는 것과 정보가 지금도 유효하다는 것은 별개였어요. 출처와 시점을 함께 읽어야 했습니다.</p>

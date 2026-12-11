@@ -204,8 +204,8 @@ if (!existsSync(coverageDir)) {
 
 // 재귀 탐색 — 서비스 추가 시 스크립트 무수정
 function findLcovFiles(dir) { /* ... */ }</code></pre>
-<p>외부 npm 패키지 없이 직접 작성해 이 스크립트에는 새 패키지 의존성을 추가하지 않았습니다. 로직도 단순합니다: 모든 lcov.info를 재귀 탐색 → 줄(LH/LF)과 분기(BRH/BRF)의 '통과 수/전체 수' 합산 → lines AND branches 동시 검증 → 임계치 미달 시 exit 1.</p>
-<p>글로벌 60% 임계치로 시작했습니다. 각 서비스의 줄(lines) 커버리지 기준(Node 97~98%, Python 98%, Frontend 83%)가 이미 60%를 크게 초과하므로, 글로벌 60%는 "새 서비스 추가 시 바닥 방어"용이었습니다.</p>
+<p>외부 npm 패키지 없이 직접 작성해 이 스크립트에는 새 패키지 의존성을 추가하지 않았습니다. 로직도 단순합니다: 모든 lcov.info를 재귀 탐색 → 라인(LH/LF)과 브랜치(BRH/BRF)의 '통과 수/전체 수' 합산 → lines AND branches 동시 검증 → 임계치 미달 시 exit 1.</p>
+<p>글로벌 60% 임계치로 시작했습니다. 각 서비스의 라인(lines) 커버리지 기준(Node 97~98%, Python 98%, Frontend 83%)가 이미 60%를 크게 초과하므로, 글로벌 60%는 "새 서비스 추가 시 바닥 방어"용이었습니다.</p>
 <h3>S104: 전 서비스 확산</h3>
 <p>확산은 단순했습니다. <code>matrix.service != 'github-worker'</code> 조건을 제거하고 전 서비스가 composite를 경유하도록 했습니다.</p>
 <pre><code class="language-yaml"># ci.yml (확산 후 — 이 패턴이 quality-nestjs / audit-npm / test-node 3개 잡에 모두 적용)
@@ -293,7 +293,7 @@ export default {
 </leo-metrics>
 <p>그리고 별도의 게이트 PR에서 <code>ci.yml</code>의 coverage threshold를 <code>60 → 70</code>으로 바꿨습니다. 여기서는 순서가 중요했습니다. <strong>테스트 PR이 CI를 통과해 먼저 머지된 뒤에만</strong> 게이트 PR을 머지해야 합니다. 게이트 PR을 먼저 머지하면 그 즉시 frontend-only PR이 coverage-gate에서 막힙니다. 분석 담당의 이 경고를 게이트 PR 본문에 적어 순서를 강제했습니다.</p>
 <h3>[B] L2 캐시: Docker buildkit이 이미 L2였다</h3>
-<p>계획은 빌드 결과물을 GHA 캐시에 한 번 더 저장하는 추가 캐시 층(L2 캐시)을 두는 것이었습니다. 이번에도 구현 전에 분석 담당에게 먼저 물었습니다.</p>
+<p>계획은 빌드 결과물을 GHA 캐시에 한 번 더 저장하는 추가 캐시 레이어(L2 캐시)를 두는 것이었습니다. 이번에도 구현 전에 분석 담당에게 먼저 물었습니다.</p>
 <p>분석 담당의 발견은 충격적이었습니다. <code>docker/build-push-action</code>에 이미 <code>--cache-from=type=gha,mode=max</code>가 설정되어 있고, <code>mode=max</code>는 빌더 스테이지의 <strong>모든 중간 레이어</strong>를 GHA cache에 저장합니다.</p>
 <pre><code># NestJS 빌드 레이어 — mode=max 캐시 커버 범위
 Layer 1: FROM node:22-alpine AS builder         → 캐시 저장
@@ -302,7 +302,7 @@ Layer 3: RUN npm ci                             → package.json 미변경 시 H
 Layer 4: COPY . .                               → 소스 변경 시 MISS
 Layer 5: RUN npm run build   ← dist/ 생성       → Layer 4 MISS 시 재실행</code></pre>
 <p><code>RUN npm run build</code>(= <code>dist/</code> 생성 단계)가 이미 GHA cache 레이어로 저장되고 있었습니다. 외부 GHA 파일시스템 캐시 추가는 <strong>100% 중복</strong>이었습니다.</p>
-<p>추가 발견도 있었습니다. <code>ci.yml</code>에 <code>Frontend .next/cache</code> GHA 캐시 단계가 이미 있었는데, 이것도 동작하지 않던 코드였습니다. <code>build-frontend</code> 잡은 host-side <code>npm run build</code> 없이 Docker 빌드만 하기 때문에, <code>.next/cache</code>가 host filesystem에 생성되지 않습니다. restore해도 save할 게 없고, save해도 빈 디렉토리만 저장되는 구조였습니다. Docker 전용 파이프라인 전환 이전 유산이었습니다.</p>
+<p>추가 발견도 있었습니다. <code>ci.yml</code>에 <code>Frontend .next/cache</code> GHA 캐시 단계가 이미 있었는데, 이것도 동작하지 않던 코드였습니다. <code>build-frontend</code> 잡은 host-side <code>npm run build</code> 없이 Docker 빌드만 하기 때문에, <code>.next/cache</code>가 host filesystem에 생성되지 않습니다. restore해도 save할 게 없고, save해도 빈 디렉토리만 저장되는 구조였습니다. Docker 전용 파이프라인 전환 이전 레거시였습니다.</p>
 <p>더 근본적인 발견: <strong>전 빌드 잡에서 host filesystem에서 <code>npm run build</code>를 실행하는 잡이 단 하나도 없었습니다.</strong> 모든 TypeScript/Next.js 컴파일은 Docker 컨테이너 내부에서만 발생합니다. GHA 파일시스템 캐시는 host filesystem에만 적용되므로, 현 Docker 전용 아키텍처에서는 활용 경로 자체가 없었습니다.</p>
 <p>결론: L2 캐시 도입 중단. 코드 변경 없음. 동작하지 않던 단계는 별도 PR로 제거.</p>
 <h3>[C] Frontend 최적화: 세 항목 모두 "이미 처리됨"</h3>

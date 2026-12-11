@@ -20,17 +20,17 @@ blockquote p{margin:0}
 <p>Around then, OpenAI released a tool that let you call its coding model, Codex, from inside Claude Code. That opened a way to bring in the eyes of a different model family.</p>
 <leo-adr>
   <leo-problem><p>The harness (the rules, tools, and runtime the agents work in) was tied to one company's line of models (a single model family), and code review was handled entirely by that family too. Defects remained in code that had passed those reviews, so I decided to add another review path.</p></leo-problem>
-  <leo-decision><p>Put Critic, a review agent running on Codex, in the seat right before merge. Not a replacement for the existing agents, but one added seat. One that doubts the consensus instead of agreeing with it.</p></leo-decision>
+  <leo-decision><p>Put Critic, a review agent running on Codex, in the slot right before merge. Not a replacement for the existing agents, but one added role. One that doubts the consensus instead of agreeing with it.</p></leo-decision>
   <leo-result><p>Eighteen rounds of cross-review caught 8 critical issues (P1) and 9 recommended fixes (P2). But the Critic missed process violations, and a bigger bias surfaced: the harness itself was bound to one model family. The next goal is a harness where models swap like parts.</p></leo-result>
 </leo-adr>
 <h2>Why Add, Not Replace</h2>
 <p>I never considered a full replacement.</p>
 <p>The twelve agents had already settled into their roles. Each had a stable role definition, reference documents, and ways of reaching the others. There was no reason to tear that down. And switching wholesale from one model family to another wasn't guaranteed to be the answer. That would only change what I depended on.</p>
-<p>So I decided to <strong>add</strong>. Keep the twelve as they were, and create one new seat for a different model family.</p>
+<p>So I decided to <strong>add</strong>. Keep the twelve as they were, and create one new role for a different model family.</p>
 <h2>Why Right Before Merge</h2>
-<p>There was a reason the new seat went into the review stage.</p>
+<p>There was a reason the new role went into the review stage.</p>
 <p>I wanted one last look at correctness, security, concurrency, and whether a change could be rolled back, just before merge. That was also where a different perspective was worth the most. At the time, code passed when reviewers from the same family agreed. I wanted to check what that agreement might still have missed.</p>
-<p>Bring in a different family right before merge, and you get a seat that questions that agreement. <strong>A seat that breaks consensus</strong>. That's where the new agent belonged.</p>
+<p>Bring in a different family right before merge, and you get a role that questions that agreement. <strong>A role that breaks consensus</strong>. That's where the new agent belonged.</p>
 <p>That's why I named it Critic. Not someone who agrees, but someone who doubts.</p>
 <h2>18 Rounds of Another View</h2>
 <p>I first saw the Critic really at work in sprint 135 (a sprint is a short work cycle). AlgoSu has run well over a hundred sprints; this story is from around the 130s. I merged five PRs in a row and called the Critic on each. One review-and-fix cycle counts as a round. Here's how it went.</p>
@@ -59,7 +59,7 @@ blockquote p{margin:0}
 </leo-diagram>
 <h2>The Harness Was Biased Too</h2>
 <p>That pushed me one step further back.</p>
-<p>Looking at the harness as it stood, everything from directory names to tool names was built around one model family's environment (for example, the CLAUDE.md rules file and the <code>.claude/</code> settings folder). Seating Codex in one more spot didn't give the system's skeleton real model diversity. I had put a different model into a single review seat, but <strong>the skeleton was still bound to one model family</strong>.</p>
+<p>Looking at the harness as it stood, everything from directory names to tool names was built around one model family's environment (for example, the CLAUDE.md rules file and the <code>.claude/</code> settings folder). Placing Codex in one more role didn't give the system's skeleton real model diversity. I had put a different model into a single review slot, but <strong>the skeleton was still bound to one model family</strong>.</p>
 <p>That was the real problem.</p>
 <leo-callout type="note" title="Not the First Time I'd Seen This Pattern"><p>I once moved AlgoSu off Baekjoon (BOJ), the problem site it relied on, to Programmers (see “Moving to Programmers After Baekjoon’s Shutdown, and Rethinking External Dependencies”). That was my first hands-on lesson in the cost of depending on an outside service.</p></leo-callout>
 <p>This was similar. What I depended on had moved from an external service to an <strong>AI model</strong>, but the pattern was the same. When a system is bound to one family, it shakes when that family shakes.</p>
@@ -68,9 +68,9 @@ blockquote p{margin:0}
 <p>Which model is best changes over time. Codex may lead at coding today; next quarter it could be Claude, and after that Gemini. There's no way to know in advance, and no need to.</p>
 <p>What matters is being able to <strong>swap the moment that happens</strong>. That's what freedom from dependency means.</p>
 <p>The next step has two layers.</p>
-<p>First, a <strong>per-agent model switch</strong>. The twelve role definitions stay as they are; which model family fills each seat becomes a setting. The Critic seat could hold Codex now and a different model next quarter.</p>
+<p>First, a <strong>per-agent model switch</strong>. The twelve role definitions stay as they are; which model family fills each role becomes a setting. The Critic role could use Codex now and a different model next quarter.</p>
 <p>Further out, <strong>freeing the harness itself from any one model or runtime</strong>. Tools and environments become swappable parts, and the system's skeleton sits on top of them, so a new model can be plugged in the moment it arrives, without waiting.</p>
-<p>The start was small. One seat for a different family, 18 rounds of review, eight critical issues caught. I don't plan to stop there. I'm taking the lesson from when Baekjoon vanished and applying it again, more deeply this time, at the model layer.</p>
+<p>The start was small. One role for a different family, 18 rounds of review, eight critical issues caught. I don't plan to stop there. I'm taking the lesson from when Baekjoon vanished and applying it again, more deeply this time, at the model layer.</p>
 <p>A system freed from dependency lasts longer.</p>
 </body>
 </html>

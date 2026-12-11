@@ -10,7 +10,7 @@
   "thumbnail": "thumbnail.webp",
   "ko": {
     "title": "고르기만 하면 되는 판단을 decision model로 옮기기",
-    "summary": "개인 지식 저장소 도구에서 고르기만 하면 되는 판단 두 가지를 decision model로 옮기고 같은 날 쟀습니다. 노트 105쌍을 4.2초, 약 0.008달러에 견줬고 0.9~0.99에 몰리던 점수는 참과 거짓의 기준을 붙이자 0.28~0.90으로 퍼졌습니다."
+    "summary": "개인 지식 저장소 도구에서 고르기만 하면 되는 판단 두 가지를 decision model로 옮기고 같은 날 측정했습니다. 노트 105쌍을 4.2초, 약 0.008달러에 비교했고 0.9~0.99에 몰리던 점수는 참과 거짓의 기준을 붙이자 0.28~0.90으로 퍼졌습니다."
   },
   "en": {
     "title": "Moving Pick-Only Judgments to a Decision Model",

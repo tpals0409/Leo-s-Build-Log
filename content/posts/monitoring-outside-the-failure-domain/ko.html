@@ -34,7 +34,7 @@ blockquote p{margin:0}
   <leo-stage title="Host Sentinel">호스트에서 알림 수신·가공</leo-stage>
   <leo-stage title="Mattermost">운영자가 알림 확인</leo-stage>
 </leo-pipeline>
-<p>여기서 중요한 건 Sentinel이 클러스터 안이 아니라 호스트에 있다는 사실만으로 노드 장애에서 독립하지는 않는다는 점입니다. 실행 층은 달라도 같은 노드에 기대고 있습니다. 호스트 프로세스로 옮기는 것은 경계를 하나 넘는 일이지만, 이번에 피해야 할 경계인 <strong>노드 전체의 장애 도메인</strong>을 넘는 일은 아닙니다.</p>
+<p>여기서 중요한 건 Sentinel이 클러스터 안이 아니라 호스트에 있다는 사실만으로 노드 장애에서 독립하지는 않는다는 점입니다. 실행 계층은 달라도 같은 노드에 기대고 있습니다. 호스트 프로세스로 옮기는 것은 경계를 하나 넘는 일이지만, 이번에 피해야 할 경계인 <strong>노드 전체의 장애 도메인</strong>을 넘는 일은 아닙니다.</p>
 <p>그래서 외부 HTTPS/TLS 모니터는 GitHub-hosted 환경(GitHub이 운영하는 실행 환경)에서 동작하고, 결과를 Mattermost로 직접 전달하도록 경로를 나눴습니다. 서비스 노드의 Prometheus나 Sentinel을 경유하지 않습니다. 내부 알림을 없애거나 전체 관측 스택을 옮기는 대신, 노드 밖에서 접근 가능성을 확인하는 별도 경로를 둔 것입니다.</p>
 <leo-pipeline>
   <leo-stage title="GitHub-hosted 실행">서비스 노드 밖에서 점검 시작</leo-stage>

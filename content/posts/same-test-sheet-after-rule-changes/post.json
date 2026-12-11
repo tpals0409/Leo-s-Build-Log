@@ -3,18 +3,18 @@
   "tags": [
     "harness",
     "hooks",
-    "agent-testing",
+    "evals",
     "ai-agent",
     "codex"
   ],
   "publishedAt": "2026-12-11T09:00:00+09:00",
   "thumbnail": "thumbnail.webp",
   "ko": {
-    "title": "규칙을 고치면 같은 시험지로 다시 시험하기",
-    "summary": "에이전트 작업 규칙과 hook을 고치기 전에 답안지 셋과 되감기 입력 하나를 먼저 만들었습니다. 고친 뒤에는 같은 시험지를 Claude와 Codex 새 세션에 보냅니다. hook에는 걸러야 할 명령 12건을 넣어 판정을 봅니다. 인용 18문장 가운데 17문장은 브라우저 도구로 원문과 대조했습니다."
+    "title": "규칙을 고칠 때마다 같은 eval을 다시 돌리기",
+    "summary": "에이전트 규칙 파일과 hook을 고치기 전에 정답을 적은 eval set부터 만들었습니다. 고친 뒤에는 같은 eval set을 Claude와 Codex 새 세션에 보냅니다. hook에는 막아야 할 명령 12건을 fixture로 넣어 결정을 봅니다. 인용 18문장 가운데 17문장은 브라우저 도구로 원문과 대조했습니다."
   },
   "en": {
-    "title": "Re-Testing Agent Rules With the Same Test Sheet After Every Change",
-    "summary": "Before changing my agent working rules and hook, I made three answer sheets and one replay input. After each change, the same test sheet goes to new Claude and Codex sessions. The hook gets 12 commands it must catch and only its verdicts are read. 17 of 18 quoted sentences were checked against the source with a browser tool."
+    "title": "Re-Running the Same Evals After Every Agent Rule Change",
+    "summary": "Before changing my agent rule files and hook, I built an eval set with expected answers. After each change, the same eval set goes to new Claude and Codex sessions. The hook gets 12 commands it must block as fixtures and only its decisions are read. 17 of 18 quoted sentences were checked against the source with a browser tool."
   }
 }

@@ -1,0 +1,20 @@
+{
+  "category": "ai-agent",
+  "tags": [
+    "paseo",
+    "ai-agent",
+    "orchestration",
+    "ui",
+    "codex"
+  ],
+  "publishedAt": "2026-12-23T15:03:00+09:00",
+  "thumbnail": "thumbnail.webp",
+  "ko": {
+    "title": "코드를 안 보니 사람을 위한 UI가 늘었습니다: 파세오 사용기",
+    "summary": "사람이 이제 코드를 안 봐도 된다고 생각하는 제게 IDE 성향이 적은 파세오가 잘 맞았습니다. 34일 동안 세션 817개를 띄우며 코드 대신 무엇을 확인했는지, 왜 사람을 위한 화면을 만들어 파세오 사이드바에 옮겼는지 적었습니다."
+  },
+  "en": {
+    "title": "I Stopped Looking at Code and Ended Up with More UI for Humans: Using Paseo",
+    "summary": "I think people no longer need to look at code, and Paseo fits me because it does not lean toward being an IDE. After 817 sessions in 34 days, this is what I check instead of code, and why I built screens for a person and moved them into the Paseo sidebar."
+  }
+}

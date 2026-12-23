@@ -68,7 +68,22 @@ def test_sheet(s):
     s.box(180, 20, 0, 110, 110, 150, 'steel', order=21)
 
 
+def human_window(s):
+    s.shadow(20, 20, 380, 150)
+    s.box(-300, -210, 0, 640, 440, 18, 'charcoal', order=0)
+    s.box(-280, -190, 18, 130, 400, 14, 'steel', order=1)
+    for i in range(4):
+        s.box(-262, -165 + i * 62, 32, 94, 34, 6, 'cream', order=2 + i)
+    s.box(-130, -190, 18, 450, 400, 8, 'paper', order=10)
+    for c in range(3):
+        for r in range((3, 2, 3)[c]):
+            if (c, r) != (1, 1):
+                s.box(-108 + c * 142, -165 + r * 122, 26, 120, 96, 14, 'sand' if (c + r) % 2 else 'cream', order=11 + c + r)
+    s.box(34, -43, 26, 120, 96, 60, 'brand', order=13.5)
+
+
 SCENES = {
+    'paseo-more-ui-for-humans': human_window,
     'pick-only-judgments-to-a-decision-model': toggle,
     'start-with-one-clickable-slice': first_slice,
     'inventory-as-movements': movements,
